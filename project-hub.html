@@ -1,0 +1,2306 @@
+```html
+<!DOCTYPE html>
+<html lang="es" data-theme="dark" data-size="normal">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJECT HUB — Centro de Productividad y Proyectos</title>
+<style>
+:root {
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-soft: rgba(99, 102, 241, 0.14);
+  --bg-app: #0b0d12;
+  --bg-sidebar: #10131a;
+  --bg-surface: #151922;
+  --bg-surface-2: #1c222e;
+  --bg-hover: #232a38;
+  --border: #262e3d;
+  --border-subtle: rgba(255,255,255,0.06);
+  --text-main: #eef2f7;
+  --text-muted: #94a3b8;
+  --text-dim: #64748b;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #3b82f6;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 8px 24px rgba(0,0,0,0.35);
+  --font-scale: 14px;
+  --sidebar-w: 256px;
+}
+
+[data-theme="light"] {
+  --bg-app: #f3f5f9;
+  --bg-sidebar: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-surface-2: #f8fafc;
+  --bg-hover: #eef2f7;
+  --border: #e2e8f0;
+  --border-subtle: rgba(0,0,0,0.06);
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --text-dim: #94a3b8;
+  --shadow: 0 8px 24px rgba(15,23,42,0.08);
+}
+
+[data-size="compact"] { --font-scale: 13px; }
+[data-size="large"] { --font-scale: 15.5px; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: var(--font-scale);
+  background: var(--bg-app);
+  color: var(--text-main);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+a { color: var(--accent); text-decoration: none; }
+
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-dim); }
+
+.app-shell { display: flex; height: 100vh; width: 100vw; }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  transition: width 0.22s ease;
+  flex-shrink: 0;
+  z-index: 20;
+}
+.sidebar.collapsed { width: 68px; }
+.sidebar.collapsed .hide-collapsed { display: none !important; }
+.sidebar.collapsed .nav-item { justify-content: center; padding: 10px; }
+.sidebar.collapsed .brand { justify-content: center; padding: 16px 10px; }
+.sidebar.collapsed .btn-new-main { padding: 10px; justify-content: center; }
+
+.brand {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 16px 12px; gap: 10px;
+}
+.brand-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; letter-spacing: -0.02em; }
+.brand-badge {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--accent), #8b5cf6);
+  display: grid; place-items: center; color: #fff; font-weight: 800; flex-shrink: 0;
+}
+.icon-btn {
+  width: 30px; height: 30px; border-radius: var(--radius-sm);
+  display: inline-grid; place-items: center; color: var(--text-muted);
+  transition: 0.15s;
+}
+.icon-btn:hover { background: var(--bg-hover); color: var(--text-main); }
+
+.sidebar-cta { padding: 4px 12px 12px; }
+.btn-new-main {
+  width: 100%; display: flex; align-items: center; gap: 8px;
+  background: var(--accent); color: #fff; font-weight: 600;
+  padding: 9px 14px; border-radius: var(--radius-sm);
+  transition: 0.15s; box-shadow: 0 2px 10px rgba(99,102,241,0.3);
+}
+.btn-new-main:hover { background: var(--accent-hover); transform: translateY(-1px); }
+
+.nav-list { flex: 1; overflow-y: auto; padding: 4px 10px 14px; display: flex; flex-direction: column; gap: 2px; }
+.nav-sep { height: 1px; background: var(--border); margin: 8px 6px; }
+.nav-item {
+  display: flex; align-items: center; gap: 11px;
+  padding: 8px 11px; border-radius: var(--radius-sm);
+  color: var(--text-muted); font-weight: 500; transition: 0.14s;
+  text-align: left; width: 100%;
+}
+.nav-item:hover { background: var(--bg-hover); color: var(--text-main); }
+.nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.nav-item .nav-icon { font-size: 1.08rem; width: 20px; text-align: center; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto; font-size: 0.72rem; padding: 1px 7px;
+  border-radius: 99px; background: var(--bg-surface-2); color: var(--text-muted);
+}
+
+/* MAIN AREA */
+.main-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.topbar {
+  height: 54px; border-bottom: 1px solid var(--border);
+  background: var(--bg-surface);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 20px; gap: 12px; flex-shrink: 0;
+}
+.search-trigger {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg-surface-2); border: 1px solid var(--border);
+  padding: 6px 12px; border-radius: var(--radius-sm);
+  color: var(--text-muted); width: 320px; max-width: 48vw; transition: 0.15s;
+}
+.search-trigger:hover { border-color: var(--accent); color: var(--text-main); }
+.kbd {
+  margin-left: auto; font-size: 0.72rem; padding: 2px 6px;
+  border-radius: 4px; background: var(--bg-app); border: 1px solid var(--border);
+}
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.save-status { font-size: 0.78rem; color: var(--text-dim); display: flex; align-items: center; gap: 5px; }
+.dot-live { width: 7px; height: 7px; border-radius: 50%; background: var(--success); }
+
+.content { flex: 1; overflow-y: auto; padding: 22px 26px; }
+
+/* COMMON UI */
+.page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 20px; }
+.page-title { font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; }
+.page-sub { color: var(--text-muted); font-size: 0.88rem; margin-top: 2px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 13px; border-radius: var(--radius-sm); font-weight: 500;
+  transition: 0.15s; border: 1px solid transparent; white-space: nowrap;
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-secondary { background: var(--bg-surface-2); border-color: var(--border); color: var(--text-main); }
+.btn-secondary:hover { background: var(--bg-hover); }
+.btn-ghost { color: var(--text-muted); }
+.btn-ghost:hover { background: var(--bg-hover); color: var(--text-main); }
+.btn-danger { background: rgba(239,68,68,0.14); color: var(--danger); }
+.btn-danger:hover { background: var(--danger); color: #fff; }
+.btn-sm { padding: 4px 9px; font-size: 0.82rem; }
+
+.card {
+  background: var(--bg-surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px;
+}
+.card-hover { transition: 0.18s; }
+.card-hover:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+
+.grid { display: grid; gap: 16px; }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.grid-3 { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.grid-4 { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 99px; font-size: 0.75rem; font-weight: 600;
+  background: var(--bg-surface-2); color: var(--text-muted); border: 1px solid var(--border);
+}
+.badge-accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.badge-success { background: rgba(16,185,129,0.15); color: var(--success); border-color: transparent; }
+.badge-warning { background: rgba(245,158,11,0.15); color: var(--warning); border-color: transparent; }
+.badge-danger { background: rgba(239,68,68,0.15); color: var(--danger); border-color: transparent; }
+.badge-info { background: rgba(59,130,246,0.15); color: var(--info); border-color: transparent; }
+
+.input, .select, .textarea {
+  width: 100%; background: var(--bg-surface-2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 8px 11px; color: var(--text-main);
+  outline: none; transition: 0.15s;
+}
+.input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+.textarea { resize: vertical; min-height: 76px; }
+.form-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.form-label { font-size: 0.82rem; font-weight: 600; color: var(--text-muted); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.progress-bar { height: 7px; border-radius: 99px; background: var(--bg-surface-2); overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.3s ease; }
+
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; overflow-x: auto; }
+.tab-btn {
+  padding: 9px 14px; font-weight: 500; color: var(--text-muted);
+  border-bottom: 2px solid transparent; transition: 0.15s; white-space: nowrap;
+}
+.tab-btn:hover { color: var(--text-main); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-surface); }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: 10px 13px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); background: var(--bg-surface-2); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--bg-surface-2); }
+
+/* PROJECT COVER */
+.project-cover {
+  height: 112px; border-radius: var(--radius-sm); background-size: cover; background-position: center;
+  position: relative; margin-bottom: 12px; overflow: hidden;
+  display: flex; align-items: flex-end; padding: 10px;
+}
+.project-cover-lg { height: 170px; border-radius: var(--radius); margin-bottom: 18px; padding: 18px; }
+.project-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.72), transparent); }
+.project-cover > * { position: relative; z-index: 1; }
+
+/* KANBAN */
+.kanban-board { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 12px; align-items: flex-start; }
+.kanban-col {
+  min-width: 280px; width: 280px; background: var(--bg-surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 12px; flex-shrink: 0;
+}
+.kanban-col-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-weight: 600; }
+.kanban-list { display: flex; flex-direction: column; gap: 8px; min-height: 60px; }
+.kanban-card {
+  background: var(--bg-surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 10px; cursor: grab; transition: 0.14s;
+}
+.kanban-card:hover { border-color: var(--accent); }
+
+/* NOTES WORKSPACE */
+.notes-layout { display: grid; grid-template-columns: 230px 260px 1fr; gap: 14px; height: calc(100vh - 140px); min-height: 480px; }
+.notes-pane { background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius); display: flex; flex-direction: column; overflow: hidden; }
+.notes-pane-head { padding: 11px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
+.notes-pane-body { flex: 1; overflow-y: auto; padding: 8px; }
+.editor-toolbar {
+  display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 10px;
+  border-bottom: 1px solid var(--border); background: var(--bg-surface-2);
+}
+.editor-area {
+  flex: 1; overflow-y: auto; padding: 18px 22px; outline: none; line-height: 1.65;
+}
+.editor-area h1 { font-size: 1.5rem; margin: 10px 0 6px; }
+.editor-area h2 { font-size: 1.25rem; margin: 10px 0 6px; }
+.editor-area ul, .editor-area ol { padding-left: 22px; margin: 6px 0; }
+.editor-area pre { background: var(--bg-app); padding: 10px; border-radius: 6px; font-family: monospace; overflow-x: auto; margin: 8px 0; }
+.editor-area table { margin: 10px 0; border: 1px solid var(--border); }
+.editor-area td, .editor-area th { border: 1px solid var(--border); padding: 6px 10px; min-width: 60px; }
+.editor-area img { max-width: 100%; border-radius: 8px; margin: 8px 0; }
+.editor-area hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+/* CALENDAR */
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; background: var(--bg-surface); }
+.cal-head { padding: 8px; text-align: center; font-weight: 600; font-size: 0.8rem; background: var(--bg-surface-2); border-bottom: 1px solid var(--border); color: var(--text-muted); }
+.cal-cell { min-height: 102px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 6px; display: flex; flex-direction: column; gap: 3px; }
+.cal-cell:nth-child(7n) { border-right: none; }
+.cal-day-num { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); display: flex; justify-content: space-between; }
+.cal-today .cal-day-num span { background: var(--accent); color: #fff; padding: 1px 6px; border-radius: 99px; }
+.cal-chip { font-size: 0.72rem; padding: 2px 5px; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+
+/* TIMELINE */
+.timeline-row { display: grid; grid-template-columns: 210px 1fr; gap: 12px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border); }
+.timeline-track { position: relative; height: 24px; background: var(--bg-surface-2); border-radius: 6px; overflow: hidden; }
+.timeline-bar { position: absolute; top: 3px; height: 18px; border-radius: 4px; font-size: 0.7rem; color: #fff; padding: 0 7px; display: flex; align-items: center; white-space: nowrap; overflow: hidden; }
+
+/* MODAL & COMMAND PALETTE */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.62); backdrop-filter: blur(3px);
+  display: none; place-items: center; z-index: 100; padding: 16px;
+}
+.modal-backdrop.open { display: grid; }
+.modal {
+  background: var(--bg-surface); border: 1px solid var(--border); border-radius: 12px;
+  width: 100%; max-width: 620px; max-height: 88vh; display: flex; flex-direction: column;
+  box-shadow: var(--shadow); animation: pop 0.15s ease;
+}
+.modal-lg { max-width: 820px; }
+@keyframes pop { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+.modal-head { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+.modal-body { padding: 16px 18px; overflow-y: auto; }
+.modal-foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+.toast-wrap { position: fixed; bottom: 18px; right: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 200; }
+.toast {
+  background: var(--bg-surface-2); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+  padding: 10px 14px; border-radius: var(--radius-sm); box-shadow: var(--shadow); font-size: 0.88rem;
+}
+
+.empty-state { text-align: center; padding: 36px 20px; color: var(--text-muted); border: 1px dashed var(--border); border-radius: var(--radius); }
+.pill-filter { display: flex; flex-wrap: wrap; gap: 6px; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.flex-gap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.muted { color: var(--text-muted); }
+.small { font-size: 0.82rem; }
+.check-box { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+
+@media (max-width: 960px) {
+  .notes-layout { grid-template-columns: 1fr; height: auto; }
+  .sidebar { position: fixed; height: 100vh; left: 0; top: 0; }
+  .sidebar.collapsed { left: -68px; }
+  .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <div class="brand-badge">P</div>
+        <span class="hide-collapsed">PROJECT HUB</span>
+      </div>
+      <button class="icon-btn" title="Contraer barra" onclick="App.toggleSidebar()">☰</button>
+    </div>
+    <div class="sidebar-cta">
+      <button class="btn-new-main" onclick="App.openQuickCreate()">
+        <span>＋</span><span class="hide-collapsed">Crear nuevo</span>
+      </button>
+    </div>
+    <nav id="sidebarNav" class="nav-list"></nav>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="flex-gap">
+        <button class="icon-btn" onclick="App.toggleSidebar()" title="Menú">☰</button>
+        <button class="search-trigger" onclick="App.openGlobalSearch()">
+          <span>🔍</span>
+          <span>Buscar proyectos, notas, tareas...</span>
+          <span class="kbd">Ctrl+K</span>
+        </button>
+      </div>
+      <div class="topbar-right">
+        <div class="save-status" id="saveStatus"><span class="dot-live"></span><span>Guardado</span></div>
+        <button class="btn btn-secondary btn-sm" onclick="App.openTemplatesModal()">📋 Plantillas</button>
+        <button class="icon-btn" onclick="App.toggleTheme()" title="Cambiar tema">🌓</button>
+      </div>
+    </header>
+    <main id="mainContent" class="content"></main>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div id="modalBackdrop" class="modal-backdrop" onclick="if(event.target===this)App.closeModal()">
+  <div id="modalBox" class="modal"></div>
+</div>
+
+<!-- TOASTS -->
+<div id="toastWrap" class="toast-wrap"></div>
+
+<script>
+// ==================== UTILITIES & STORAGE (IndexedDB + Fallback) ====================
+const UID = () => 'id_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+const todayStr = (offsetDays = 0) => {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  return d.toISOString().slice(0, 10);
+};
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sanitizeHtml = (html) => {
+  const div = document.createElement('div');
+  div.innerHTML = html || '';
+  div.querySelectorAll('script,iframe,object,embed').forEach(el => el.remove());
+  div.querySelectorAll('*').forEach(el => {
+    [...el.attributes].forEach(a => { if (a.name.startsWith('on')) el.removeAttribute(a.name); });
+  });
+  return div.innerHTML;
+};
+const fmtMoney = (n) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(Number(n) || 0);
+const fmtDate = (d) => d ? new Date(d + 'T12:00:00').toLocaleDateString('es-ES', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Sin fecha';
+
+const DB = {
+  dbName: 'ProjectHubDB_v1',
+  storeName: 'state',
+  async open() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(this.dbName, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(this.storeName);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  },
+  async load() {
+    try {
+      const db = await this.open();
+      return await new Promise((res, rej) => {
+        const tx = db.transaction(this.storeName, 'readonly');
+        const r = tx.objectStore(this.storeName).get('appData');
+        r.onsuccess = () => res(r.result || null);
+        r.onerror = () => rej(r.error);
+      });
+    } catch {
+      const raw = localStorage.getItem('ProjectHub_fallback');
+      return raw ? JSON.parse(raw) : null;
+    }
+  },
+  async save(data) {
+    try {
+      const db = await this.open();
+      await new Promise((res, rej) => {
+        const tx = db.transaction(this.storeName, 'readwrite');
+        tx.objectStore(this.storeName).put(data, 'appData');
+        tx.oncomplete = () => res();
+        tx.onerror = () => rej(tx.error);
+      });
+    } catch {
+      localStorage.setItem('ProjectHub_fallback', JSON.stringify(data));
+    }
+  }
+};
+
+// ==================== SEED DATA (INCLUDING CAPTAIN AMERICA SHIELD) ====================
+function createDefaultData() {
+  const capId = 'proj_cap_shield';
+  const appId = 'proj_indie_game';
+  const s1 = 'stg_design', s2 = 'stg_fab', s3 = 'stg_paint', s4 = 'stg_leather';
+  const t1 = 'tsk_1', t2 = 'tsk_2', t3 = 'tsk_3', t4 = 'tsk_4', t5 = 'tsk_5';
+  const f1 = 'fld_makers', f2 = 'fld_dev', f3 = 'fld_ideas';
+
+  return {
+    settings: {
+      userName: 'Creador',
+      theme: 'dark',
+      accent: '#6366f1',
+      uiSize: 'normal',
+      sidebarCollapsed: false,
+      notifications: true,
+      dashboardWidgets: [
+        { id: 'stats', name: 'Resumen general y progreso', visible: true },
+        { id: 'projects', name: 'Proyectos activos', visible: true },
+        { id: 'tasks_due', name: 'Tareas pendientes y vencimientos', visible: true },
+        { id: 'recent_notes', name: 'Notas recientes', visible: true },
+        { id: 'completed', name: 'Tareas completadas recientemente', visible: true },
+        { id: 'activity', name: 'Actividad reciente', visible: true }
+      ]
+    },
+    taskStatuses: [
+      { id: 'pending', name: 'Pendiente', color: '#64748b' },
+      { id: 'in_progress', name: 'En progreso', color: '#3b82f6' },
+      { id: 'review', name: 'En revisión', color: '#f59e0b' },
+      { id: 'done', name: 'Completada', color: '#10b981' }
+    ],
+    projects: [
+      {
+        id: capId,
+        name: 'Réplica Escudo Capitán América',
+        description: 'Fabricación a escala 1:1 (61 cm de diámetro) en aluminio repujado 2.5mm con correas de cuero vacuno curtido vegetal y acabado cepillado radial.',
+        cover: 'linear-gradient(135deg, #1d4ed8 0%, #991b1b 55%, #1e293b 100%)',
+        icon: '🛡️',
+        category: 'Construcción y fabricación',
+        status: 'En progreso',
+        createdAt: todayStr(-12),
+        startDate: todayStr(-10),
+        endDate: todayStr(20),
+        priority: 'Alta',
+        progress: 40,
+        autoProgress: true,
+        tags: ['Cosplay', 'Metalurgia', 'Prop 1:1'],
+        budgetEstimated: 320,
+        objectives: [
+          { id: UID(), text: 'Conseguir disco de aluminio convexo de 61 cm exactos', done: true },
+          { id: UID(), text: 'Lograr cepillado radial uniforme sin marcas de lijado', done: true },
+          { id: UID(), text: 'Aplicar laca traslúcida rojo/azul caramelo y estrella central', done: false },
+          { id: UID(), text: 'Instalar correas de cuero genuino y hebillas de latón', done: false }
+        ],
+        stages: [
+          { id: s1, name: '1. Planos y Medidas', startDate: todayStr(-10), endDate: todayStr(-5), color: '#6366f1' },
+          { id: s2, name: '2. Repujado y Pulido', startDate: todayStr(-4), endDate: todayStr(3), color: '#3b82f6' },
+          { id: s3, name: '3. Pintura Anodizada', startDate: todayStr(4), endDate: todayStr(12), color: '#ef4444' },
+          { id: s4, name: '4. Arneses de Cuero', startDate: todayStr(13), endDate: todayStr(20), color: '#f59e0b' }
+        ]
+      },
+      {
+        id: appId,
+        name: 'Prototipo Videojuego: Neon Runner',
+        description: 'Juego 2D de acción cyberpunk con físicas personalizadas, sistema de partículas y banda sonora synthwave.',
+        cover: 'linear-gradient(135deg, #4c1d95 0%, #0f172a 100%)',
+        icon: '🎮',
+        category: 'Desarrollo de videojuegos',
+        status: 'Planificación',
+        createdAt: todayStr(-5),
+        startDate: todayStr(-2),
+        endDate: todayStr(45),
+        priority: 'Media',
+        progress: 0,
+        autoProgress: true,
+        tags: ['Gamedev', 'PixelArt', '2D'],
+        budgetEstimated: 150,
+        objectives: [
+          { id: UID(), text: 'Definir mecánicas de movimiento y dash', done: false },
+          { id: UID(), text: 'Crear primer nivel jugable (Vertical Slice)', done: false }
+        ],
+        stages: [
+          { id: 'stg_g1', name: 'Diseño GDD', startDate: todayStr(-2), endDate: todayStr(10), color: '#8b5cf6' },
+          { id: 'stg_g2', name: 'Motor y Físicas', startDate: todayStr(11), endDate: todayStr(30), color: '#06b6d4' }
+        ]
+      }
+    ],
+    tasks: [
+      {
+        id: t1, projectId: capId, stageId: s1, title: 'Definir medidas exactas de anillos y estrella',
+        description: 'Diámetro total 610 mm, curvatura central 68 mm. Cada anillo mide 58 mm de ancho.',
+        statusId: 'done', priority: 'Alta', dueDate: todayStr(-6), startDate: todayStr(-10),
+        subtasks: [{ id: UID(), title: 'Imprimir plantilla de estrella 1:1', done: true }, { id: UID(), title: 'Verificar radios con compás', done: true }],
+        dependencies: [], tags: ['Planos'], attachments: [], createdAt: todayStr(-10), completedAt: todayStr(-6)
+      },
+      {
+        id: t2, projectId: capId, stageId: s2, title: 'Lijado y cepillado radial del disco de aluminio',
+        description: 'Usar lija 320 -> 600 -> Scotch-Brite girando el disco sobre eje central.',
+        statusId: 'done', priority: 'Alta', dueDate: todayStr(-1), startDate: todayStr(-4),
+        subtasks: [{ id: UID(), title: 'Desengrasar con acetona', done: true }],
+        dependencies: [t1], tags: ['Taller'], attachments: [], createdAt: todayStr(-5), completedAt: todayStr(-1)
+      },
+      {
+        id: t3, projectId: capId, stageId: s3, title: 'Enmascarado de precisión para anillos rojos',
+        description: 'Usar cinta fineline 3M de 3mm para evitar filtraciones en los bordes curvos.',
+        statusId: 'in_progress', priority: 'Alta', dueDate: todayStr(2), startDate: todayStr(0),
+        subtasks: [{ id: UID(), title: 'Trazar circunferencias con lápiz graso', done: true }, { id: UID(), title: 'Sellar bordes con primer transparente', done: false }],
+        dependencies: [t2], tags: ['Pintura'], attachments: [], createdAt: todayStr(-2)
+      },
+      {
+        id: t4, projectId: capId, stageId: s3, title: 'Aplicar barniz rojo caramelo y azul metálico',
+        description: '3 capas finas dejando 15 min de secado entre manos.',
+        statusId: 'pending', priority: 'Media', dueDate: todayStr(6), startDate: todayStr(3),
+        subtasks: [], dependencies: [t3], tags: ['Pintura'], attachments: [], createdAt: todayStr(-2)
+      },
+      {
+        id: t5, projectId: capId, stageId: s4, title: 'Cortar y coser correas de cuero marrón',
+        description: 'Fijar mediante pernos ocultos soldados por la cara interna con epóxico metálico.',
+        statusId: 'pending', priority: 'Media', dueDate: todayStr(15), startDate: todayStr(13),
+        subtasks: [], dependencies: [t4], tags: ['Cuero'], attachments: [], createdAt: todayStr(-2)
+      },
+      {
+        id: 'tsk_g1', projectId: appId, stageId: 'stg_g1', title: 'Redactar documento de diseño (GDD)',
+        description: 'Detallar controles, enemigos y curva de dificultad.',
+        statusId: 'in_progress', priority: 'Alta', dueDate: todayStr(4), startDate: todayStr(-1),
+        subtasks: [], dependencies: [], tags: ['Diseño'], attachments: [], createdAt: todayStr(-2)
+      }
+    ],
+    noteFolders: [
+      { id: f1, name: 'Fabricación y Props', parentId: null },
+      { id: f2, name: 'Desarrollo Software', parentId: null },
+      { id: f3, name: 'Ideas Rápidas', parentId: null }
+    ],
+    notes: [
+      {
+        id: 'note_cap_specs', projectId: capId, folderId: f1,
+        title: 'Especificaciones técnicas y medidas del escudo',
+        content: `<h2>Dimensiones oficiales</h2><p>Diámetro exterior: <b>610 mm (24 pulgadas)</b>. Curvatura parabólica suave de <b>68 mm</b> de profundidad.</p><table><tr><th>Zona</th><th>Medida</th><th>Acabado</th></tr><tr><td>Anillo exterior</td><td>58 mm</td><td>Rojo caramelo traslúcido</td></tr><tr><td>Anillo intermedio</td><td>58 mm</td><td>Aluminio cepillado natural</td></tr><tr><td>Anillo interior</td><td>58 mm</td><td>Rojo caramelo traslúcido</td></tr><tr><td>Centro</td><td>262 mm</td><td>Azul cobalto + Estrella aluminio</td></tr></table><h3>Checklist de seguridad</h3><ul><li><input type="checkbox" checked> Guantes anticorte para manipular el aluminio</li><li><input type="checkbox"> Mascarilla con filtros para vapores orgánicos (pintura)</li></ul>`,
+        tags: ['Medidas', 'Escudo'], favorite: true, pinned: true, linkedNoteIds: [],
+        history: [{ date: todayStr(-4), content: '<p>Borrador inicial de medidas.</p>' }],
+        createdAt: todayStr(-8), updatedAt: todayStr(-1)
+      },
+      {
+        id: 'note_gdd', projectId: appId, folderId: f2,
+        title: 'Arquitectura de físicas — Neon Runner',
+        content: `<h2>Bucle de juego</h2><p>Usar <code>fixedDeltaTime = 1/60</code> para garantizar saltos consistentes independientemente del monitor.</p><pre>velocity.y += gravity * dt;\nif (isDashing) velocity.x = dir * dashSpeed;</pre>`,
+        tags: ['Código', 'Gamedev'], favorite: false, pinned: false, linkedNoteIds: [],
+        history: [], createdAt: todayStr(-3), updatedAt: todayStr(-2)
+      },
+      {
+        id: 'note_inbox', projectId: null, folderId: f3,
+        title: 'Ideas de mejora para el taller personal',
+        content: `<p>Organizar tablero perforado (pegboard) para herramientas de medición y comprar iluminación LED neutra 5000K.</p>`,
+        tags: ['Taller', 'Organización'], favorite: false, pinned: false, linkedNoteIds: [],
+        history: [], createdAt: todayStr(-1), updatedAt: todayStr(-1)
+      }
+    ],
+    materials: [
+      { id: UID(), projectId: capId, name: 'Disco aluminio repujado 61cm (2.5mm)', qty: 1, unit: 'pza', unitPrice: 85, status: 'Comprado', supplier: 'MetalProps Taller', notes: 'Incluye borde redondeado', createdAt: todayStr(-9) },
+      { id: UID(), projectId: capId, name: 'Pintura Metalcast Rojo y Azul', qty: 3, unit: 'lata', unitPrice: 18, status: 'Comprado', supplier: 'AutoPaint Store', notes: 'Efecto anodizado sobre metal', createdAt: todayStr(-7) },
+      { id: UID(), projectId: capId, name: 'Cinta Fineline 3M 3mm', qty: 2, unit: 'rollo', unitPrice: 9.5, status: 'Comprado', supplier: 'Ferretería Central', notes: 'Para curvas limpias', createdAt: todayStr(-6) },
+      { id: UID(), projectId: capId, name: 'Tira cuero vacuno curtido 4mm', qty: 1.5, unit: 'metro', unitPrice: 28, status: 'Pendiente', supplier: 'Talabartería Norte', notes: 'Color marrón envejecido', createdAt: todayStr(-3) },
+      { id: UID(), projectId: capId, name: 'Hebillas y remaches de latón', qty: 6, unit: 'juego', unitPrice: 4.5, status: 'Pedido', supplier: 'Mercería Industrial', notes: 'Acabado bronce antiguo', createdAt: todayStr(-2) }
+    ],
+    expenses: [
+      { id: UID(), projectId: capId, title: 'Disco aluminio 61cm + envío', category: 'Materiales base', amount: 95, date: todayStr(-9), notes: 'Factura #401' },
+      { id: UID(), projectId: capId, title: 'Lijas, Scotch-Brite y acetona', category: 'Consumibles', amount: 24, date: todayStr(-6), notes: '' },
+      { id: UID(), projectId: capId, title: 'Aerosoles Metalcast y primer', category: 'Pintura y acabados', amount: 64, date: todayStr(-4), notes: '' }
+    ],
+    library: [
+      {
+        id: 'lib_1', folder: 'Referencias Visuales', title: 'Guía de proporciones escudo MCU', type: 'link',
+        url: 'https://therpf.com', dataUrl: '', fileName: '',
+        description: 'Hilo técnico con medidas reales del escudo utilizado en rodaje.',
+        tags: ['Referencia', 'Medidas'], projectIds: [capId], createdAt: todayStr(-8)
+      },
+      {
+        id: 'lib_2', folder: 'Documentación', title: 'Manual de anodizado y lacas sobre aluminio', type: 'document',
+        url: '', dataUrl: '', fileName: 'guia-acabados.txt',
+        description: 'Notas sobre preparación de superficie y tiempos de curado en cabina.',
+        tags: ['Acabados', 'Aluminio'], projectIds: [capId], createdAt: todayStr(-5)
+      }
+    ],
+    journal: [
+      {
+        id: UID(), projectId: capId, date: todayStr(-7),
+        title: 'Recepción del disco de aluminio',
+        content: 'El disco llegó perfectamente centrado sin abolladuras. Se verificó diámetro exacto de 610 mm.',
+        photos: [], createdAt: todayStr(-7)
+      },
+      {
+        id: UID(), projectId: capId, date: todayStr(-1),
+        title: 'Cepillado radial completado',
+        content: 'Después de 3 horas girando en el torno improvisado con Scotch-Brite rojo, el brillo radial luce espectacular bajo la luz.',
+        photos: [], createdAt: todayStr(-1)
+      }
+    ],
+    events: [
+      { id: UID(), title: 'Sesión de pintura (Cabina)', date: todayStr(2), startTime: '17:00', endTime: '19:30', projectId: capId, type: 'Hito', description: 'Aplicar primera mano de rojo traslúcido.' },
+      { id: UID(), title: 'Revisión de avances Neon Runner', date: todayStr(5), startTime: '10:00', endTime: '11:00', projectId: appId, type: 'Reunión', description: 'Probar físicas de salto.' }
+    ],
+    templates: [
+      {
+        id: 'tpl_build', name: 'Construcción de objetos y réplicas', category: 'Construcción y fabricación', icon: '🛠️',
+        description: 'Ideal para props, carpintería, impresión 3D o electrónica.',
+        stages: ['Diseño y planos', 'Adquisición de materiales', 'Fabricación', 'Acabados y ensamblaje'],
+        defaultTasks: ['Definir dimensiones y bocetos', 'Listar materiales y proveedores', 'Construcción de estructura base', 'Lijado, pintura y pruebas finales'],
+        defaultNotes: ['Especificaciones y medidas clave']
+      },
+      {
+        id: 'tpl_gamedev', name: 'Desarrollo de videojuegos', category: 'Desarrollo de videojuegos', icon: '🎮',
+        description: 'Estructura desde el GDD hasta el prototipo jugable y publicación.',
+        stages: ['Concepto y GDD', 'Prototipo mecánicas', 'Arte y audio', 'Testing y lanzamiento'],
+        defaultTasks: ['Escribir Game Design Document', 'Programar controlador del personaje', 'Diseñar nivel piloto', 'Pruebas de rendimiento y bugs'],
+        defaultNotes: ['Documento de Diseño (GDD)']
+      },
+      {
+        id: 'tpl_software', name: 'Desarrollo de software / Apps', category: 'Programación y software', icon: '💻',
+        description: 'Planificación ágil de aplicaciones web, móviles o APIs.',
+        stages: ['Requisitos y arquitectura', 'Desarrollo Backend/Frontend', 'QA y Testing', 'Despliegue'],
+        defaultTasks: ['Definir modelo de datos', 'Diseñar wireframes UI', 'Implementar funcionalidades núcleo', 'Configurar despliegue a producción'],
+        defaultNotes: ['Arquitectura técnica y endpoints']
+      },
+      {
+        id: 'tpl_research', name: 'Investigación y aprendizaje', category: 'Investigación y aprendizaje', icon: '🔬',
+        description: 'Para estudios profundos, tesis, cursos o documentación científica.',
+        stages: ['Exploración bibliográfica', 'Análisis y experimentación', 'Síntesis', 'Conclusiones'],
+        defaultTasks: ['Recopilar 10 fuentes confiables', 'Resumir conceptos clave', 'Validar hipótesis', 'Redactar informe final'],
+        defaultNotes: ['Bitácora de fuentes y citas']
+      },
+      {
+        id: 'tpl_event', name: 'Planificación de eventos', category: 'Planificación de eventos', icon: '🎉',
+        description: 'Control de lugar, proveedores, invitados y presupuesto.',
+        stages: ['Concepto y presupuesto', 'Reservas y logística', 'Confirmaciones', 'Día del evento'],
+        defaultTasks: ['Definir fecha y lista de invitados', 'Cotizar salón y catering', 'Enviar invitaciones', 'Preparar cronograma minuto a minuto'],
+        defaultNotes: ['Lista de proveedores y contactos']
+      },
+      {
+        id: 'tpl_school', name: 'Proyecto escolar / Universitario', category: 'Proyectos escolares', icon: '🎓',
+        description: 'Cumple entregas académicas sin estrés y con bibliografía ordenada.',
+        stages: ['Lectura de rúbrica', 'Investigación', 'Desarrollo', 'Presentación'],
+        defaultTasks: ['Revisar criterios de evaluación', 'Crear índice del trabajo', 'Desarrollar contenido y gráficos', 'Ensayar exposición'],
+        defaultNotes: ['Apuntes de clase y rúbrica']
+      },
+      {
+        id: 'tpl_personal', name: 'Organización personal / Metas', category: 'Organización personal', icon: '🧭',
+        description: 'Hábitos, mudanzas, finanzas o metas trimestrales.',
+        stages: ['Diagnóstico', 'Plan de acción', 'Seguimiento', 'Evaluación'],
+        defaultTasks: ['Establecer meta medible', 'Definir rutina semanal', 'Revisar progreso cada domingo'],
+        defaultNotes: ['Reflexión y objetivos']
+      }
+    ],
+    activity: [
+      { id: UID(), text: 'Completaste "Lijado y cepillado radial del disco de aluminio"', icon: '✅', date: todayStr(-1), entityType: 'project', entityId: capId },
+      { id: UID(), text: 'Añadiste entrada en Diario de progreso', icon: '📓', date: todayStr(-1), entityType: 'project', entityId: capId }
+    ]
+  };
+}
+
+// ==================== APP CONTROLLER ====================
+const App = {
+  data: null,
+  route: 'dashboard', // dashboard | projects | project_detail | tasks | notes | calendar | materials | budgets | library | trash | settings
+  selectedProjectId: null,
+  projectTab: 'resumen',
+  taskView: 'list', // list | kanban | calendar
+  taskFilterProject: 'all',
+  noteFolderFilter: 'all',
+  selectedNoteId: null,
+  noteSearch: '',
+  calMode: 'month', // month | week | day | agenda
+  calDate: new Date(),
+  libFilterFolder: 'all',
+  libSearch: '',
+  saveTimer: null,
+
+  async init() {
+    const saved = await DB.load();
+    this.data = saved || createDefaultData();
+    if (!saved) await DB.save(this.data);
+    this.applyTheme();
+    this.renderSidebar();
+    this.render();
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        this.openGlobalSearch();
+      }
+      if (e.key === 'Escape') this.closeModal();
+    });
+  },
+
+  applyTheme() {
+    const s = this.data.settings;
+    document.documentElement.setAttribute('data-theme', s.theme || 'dark');
+    document.documentElement.setAttribute('data-size', s.uiSize || 'normal');
+    document.documentElement.style.setProperty('--accent', s.accent || '#6366f1');
+    document.getElementById('sidebar').classList.toggle('collapsed', !!s.sidebarCollapsed);
+  },
+
+  save(reRender = true, activityText = null, activityIcon = '📌') {
+    if (activityText) {
+      this.data.activity.unshift({ id: UID(), text: activityText, icon: activityIcon, date: todayStr() });
+      if (this.data.activity.length > 40) this.data.activity.length = 40;
+    }
+    // Recalculate auto progress for projects
+    this.data.projects.forEach(p => {
+      if (p.autoProgress !== false) {
+        const pts = this.data.tasks.filter(t => t.projectId === p.id && !t.deletedAt);
+        p.progress = pts.length ? Math.round((pts.filter(t => t.statusId === 'done').length / pts.length) * 100) : 0;
+      }
+    });
+    const st = document.getElementById('saveStatus');
+    if (st) st.innerHTML = `<span class="dot-live" style="background:var(--warning)"></span><span>Guardando...</span>`;
+    clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(async () => {
+      await DB.save(this.data);
+      const s = document.getElementById('saveStatus');
+      if (s) s.innerHTML = `<span class="dot-live"></span><span>Guardado</span>`;
+    }, 180);
+    if (reRender) {
+      this.renderSidebar();
+      this.render();
+    }
+  },
+
+  toast(msg) {
+    if (this.data.settings.notifications === false) return;
+    const w = document.getElementById('toastWrap');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    w.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
+  },
+
+  log(msg, icon = '✨') { this.toast(msg); },
+
+  nav(route, extra = {}) {
+    this.route = route;
+    if (extra.projectId) this.selectedProjectId = extra.projectId;
+    if (extra.projectTab) this.projectTab = extra.projectTab;
+    if (extra.noteId) this.selectedNoteId = extra.noteId;
+    this.renderSidebar();
+    this.render();
+  },
+
+  toggleSidebar() {
+    this.data.settings.sidebarCollapsed = !this.data.settings.sidebarCollapsed;
+    this.applyTheme();
+    this.save(false);
+  },
+
+  toggleTheme() {
+    this.data.settings.theme = this.data.settings.theme === 'dark' ? 'light' : 'dark';
+    this.applyTheme();
+    this.save(false);
+  },
+
+  renderSidebar() {
+    const activeProjs = this.data.projects.filter(p => !p.deletedAt).length;
+    const pendingTasks = this.data.tasks.filter(t => !t.deletedAt && t.statusId !== 'done').length;
+    const trashCount = [...this.data.projects, ...this.data.tasks, ...this.data.notes, ...this.data.library, ...this.data.events].filter(x => x.deletedAt).length;
+    const items = [
+      { id: 'dashboard', icon: '🏠', label: 'Inicio' },
+      { id: 'projects', icon: '📁', label: 'Mis proyectos', badge: activeProjs },
+      { id: 'tasks', icon: '✅', label: 'Tareas', badge: pendingTasks },
+      { id: 'notes', icon: '📝', label: 'Notas' },
+      { id: 'calendar', icon: '📅', label: 'Calendario' },
+      { sep: true },
+      { id: 'materials', icon: '📦', label: 'Materiales e inventario' },
+      { id: 'budgets', icon: '💰', label: 'Presupuestos' },
+      { id: 'library', icon: '📚', label: 'Biblioteca' },
+      { sep: true },
+      { id: 'trash', icon: '🗑️', label: 'Papelera', badge: trashCount || null },
+      { id: 'settings', icon: '⚙️', label: 'Configuración' }
+    ];
+    document.getElementById('sidebarNav').innerHTML = items.map(it => {
+      if (it.sep) return `<div class="nav-sep"></div>`;
+      const isAct = this.route === it.id || (this.route === 'project_detail' && it.id === 'projects');
+      return `<button class="nav-item ${isAct ? 'active' : ''}" onclick="App.nav('${it.id}')">
+        <span class="nav-icon">${it.icon}</span>
+        <span class="hide-collapsed">${it.label}</span>
+        ${it.badge ? `<span class="nav-badge hide-collapsed">${it.badge}</span>` : ''}
+      </button>`;
+    }).join('');
+  },
+
+  render() {
+    const mc = document.getElementById('mainContent');
+    const views = {
+      dashboard: () => this.renderDashboard(),
+      projects: () => this.renderProjects(),
+      project_detail: () => this.renderProjectDetail(),
+      tasks: () => this.renderTasks(),
+      notes: () => this.renderNotes(),
+      calendar: () => this.renderCalendar(),
+      materials: () => this.renderMaterials(),
+      budgets: () => this.renderBudgets(),
+      library: () => this.renderLibrary(),
+      trash: () => this.renderTrash(),
+      settings: () => this.renderSettings()
+    };
+    mc.innerHTML = (views[this.route] || views.dashboard)();
+    this.postRenderHooks();
+  },
+
+  postRenderHooks() {
+    // Rich text editor safe hydration without losing cursor on autosave
+    const ed = document.getElementById('noteEditorArea');
+    if (ed && this.selectedNoteId) {
+      const note = this.data.notes.find(n => n.id === this.selectedNoteId && !n.deletedAt);
+      if (note && ed.dataset.noteId !== note.id) {
+        ed.innerHTML = sanitizeHtml(note.content);
+        ed.dataset.noteId = note.id;
+      }
+    }
+  },
+
+  // ==================== 1. DASHBOARD ====================
+  renderDashboard() {
+    const h = new Date().getHours();
+    const greet = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
+    const dateLong = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const projs = this.data.projects.filter(p => !p.deletedAt);
+    const tasks = this.data.tasks.filter(t => !t.deletedAt);
+    const pending = tasks.filter(t => t.statusId !== 'done');
+    const doneRecent = tasks.filter(t => t.statusId === 'done').slice(0, 5);
+    const avgProgress = projs.length ? Math.round(projs.reduce((a, b) => a + (b.progress || 0), 0) / projs.length) : 0;
+    const upcoming = [...pending].sort((a, b) => (a.dueDate || '9999').localeCompare(b.dueDate || '9999')).slice(0, 6);
+    const notes = this.data.notes.filter(n => !n.deletedAt).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || '')).slice(0, 4);
+
+    const widgetHtml = {
+      stats: `
+        <div class="grid grid-4" style="margin-bottom:18px">
+          <div class="card"><div class="muted small">Proyectos activos</div><div style="font-size:1.7rem;font-weight:700;margin:4px 0">${projs.filter(p=>p.status!=='Completado').length}</div><div class="small muted">${projs.length} en total</div></div>
+          <div class="card"><div class="muted small">Tareas pendientes</div><div style="font-size:1.7rem;font-weight:700;margin:4px 0">${pending.length}</div><div class="small" style="color:var(--warning)">${pending.filter(t=>t.dueDate && t.dueDate < todayStr()).length} atrasadas</div></div>
+          <div class="card"><div class="muted small">Progreso promedio</div><div style="font-size:1.7rem;font-weight:700;margin:4px 0">${avgProgress}%</div><div class="progress-bar"><div class="progress-fill" style="width:${avgProgress}%"></div></div></div>
+          <div class="card"><div class="muted small">Notas y recursos</div><div style="font-size:1.7rem;font-weight:700;margin:4px 0">${this.data.notes.filter(n=>!n.deletedAt).length}</div><div class="small muted">${this.data.library.filter(l=>!l.deletedAt).length} en biblioteca</div></div>
+        </div>`,
+      projects: `
+        <div class="card" style="margin-bottom:16px">
+          <div class="flex-between" style="margin-bottom:12px"><h3>📁 Proyectos activos</h3><button class="btn btn-ghost btn-sm" onclick="App.nav('projects')">Ver todos →</button></div>
+          <div class="grid grid-2">
+            ${projs.slice(0, 4).map(p => `
+              <div class="card card-hover" style="cursor:pointer;background:var(--bg-surface-2)" onclick="App.nav('project_detail',{projectId:'${p.id}'})">
+                <div class="flex-between"><b>${p.icon || '📁'} ${esc(p.name)}</b><span class="badge badge-accent">${p.progress}%</span></div>
+                <p class="small muted" style="margin:6px 0 10px">${esc(p.category)} • ${esc(p.status)}</p>
+                <div class="progress-bar"><div class="progress-fill" style="width:${p.progress}%"></div></div>
+              </div>`).join('') || '<div class="empty-state">Crea tu primer proyecto</div>'}
+          </div>
+        </div>`,
+      tasks_due: `
+        <div class="card">
+          <div class="flex-between" style="margin-bottom:10px"><h3>⏰ Próximos vencimientos</h3><button class="btn btn-ghost btn-sm" onclick="App.nav('tasks')">Ir a tareas →</button></div>
+          ${upcoming.map(t => {
+            const p = projs.find(x => x.id === t.projectId);
+            const late = t.dueDate && t.dueDate < todayStr();
+            return `<div class="flex-between" style="padding:7px 0;border-bottom:1px solid var(--border-subtle)">
+              <div class="flex-gap"><input type="checkbox" class="check-box" onchange="App.toggleTaskDone('${t.id}')"><div><div style="font-weight:500">${esc(t.title)}</div><div class="small muted">${p ? p.icon+' '+esc(p.name) : 'Personal'}</div></div></div>
+              <span class="badge ${late ? 'badge-danger' : ''}">${t.dueDate ? fmtDate(t.dueDate) : 'Sin fecha'}</span>
+            </div>`;
+          }).join('') || '<div class="muted small">¡Todo al día!</div>'}
+        </div>`,
+      recent_notes: `
+        <div class="card">
+          <div class="flex-between" style="margin-bottom:10px"><h3>📝 Notas recientes</h3><button class="btn btn-ghost btn-sm" onclick="App.nav('notes')">Abrir notas →</button></div>
+          ${notes.map(n => `<div style="padding:8px;border-radius:6px;cursor:pointer;margin-bottom:4px;background:var(--bg-surface-2)" onclick="App.nav('notes',{noteId:'${n.id}'})">
+            <div class="flex-between"><b>${esc(n.title)}</b><span class="small muted">${fmtDate(n.updatedAt)}</span></div>
+          </div>`).join('') || '<div class="muted small">Sin notas aún</div>'}
+        </div>`,
+      completed: `
+        <div class="card">
+          <h3 style="margin-bottom:10px">✅ Completadas recientemente</h3>
+          ${doneRecent.map(t => `<div class="flex-between" style="padding:6px 0;border-bottom:1px solid var(--border-subtle)"><span style="text-decoration:line-through;color:var(--text-muted)">${esc(t.title)}</span><span class="badge badge-success">Hecha</span></div>`).join('') || '<div class="muted small">Aún no hay tareas completadas</div>'}
+        </div>`,
+      activity: `
+        <div class="card">
+          <h3 style="margin-bottom:10px">⚡ Actividad reciente</h3>
+          ${this.data.activity.slice(0, 6).map(a => `<div class="flex-between small" style="padding:6px 0;border-bottom:1px solid var(--border-subtle)"><span>${a.icon} ${esc(a.text)}</span><span class="muted">${fmtDate(a.date)}</span></div>`).join('') || '<div class="muted small">Sin actividad registrada</div>'}
+        </div>`
+    };
+
+    const widgets = this.data.settings.dashboardWidgets.filter(w => w.visible);
+    return `
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">${greet}, ${esc(this.data.settings.userName)} 👋</h1>
+          <p class="page-sub" style="text-transform:capitalize">${dateLong}</p>
+        </div>
+        <div class="flex-gap">
+          <button class="btn btn-secondary btn-sm" onclick="App.openProjectModal()">＋ Proyecto</button>
+          <button class="btn btn-secondary btn-sm" onclick="App.openTaskModal()">＋ Tarea</button>
+          <button class="btn btn-secondary btn-sm" onclick="App.createNote()">＋ Nota</button>
+          <button class="btn btn-ghost btn-sm" onclick="App.openDashboardConfig()">⚙️ Personalizar panel</button>
+        </div>
+      </div>
+      ${widgets.map(w => w.id === 'stats' || w.id === 'projects' ? widgetHtml[w.id] : '').join('')}
+      <div class="grid grid-2">
+        ${widgets.filter(w => w.id !== 'stats' && w.id !== 'projects').map(w => widgetHtml[w.id]).join('')}
+      </div>
+    `;
+  },
+
+  openDashboardConfig() {
+    const ws = this.data.settings.dashboardWidgets;
+    this.openModal('Personalizar Panel de Inicio', `
+      <p class="small muted" style="margin-bottom:12px">Activa o reordena los widgets de tu escritorio principal.</p>
+      ${ws.map((w, i) => `
+        <div class="flex-between" style="padding:8px 10px;background:var(--bg-surface-2);border-radius:6px;margin-bottom:6px">
+          <label class="flex-gap" style="cursor:pointer">
+            <input type="checkbox" class="check-box" ${w.visible ? 'checked' : ''} onchange="App.toggleWidget('${w.id}')">
+            <span>${esc(w.name)}</span>
+          </label>
+          <div class="flex-gap">
+            <button class="btn btn-ghost btn-sm" ${i===0?'disabled':''} onclick="App.moveWidget(${i},-1)">↑</button>
+            <button class="btn btn-ghost btn-sm" ${i===ws.length-1?'disabled':''} onclick="App.moveWidget(${i},1)">↓</button>
+          </div>
+        </div>`).join('')}
+    `, `<button class="btn btn-primary" onclick="App.closeModal()">Listo</button>`);
+  },
+  toggleWidget(id) {
+    const w = this.data.settings.dashboardWidgets.find(x => x.id === id);
+    if (w) { w.visible = !w.visible; this.save(true); this.openDashboardConfig(); }
+  },
+  moveWidget(idx, dir) {
+    const arr = this.data.settings.dashboardWidgets;
+    const n = idx + dir;
+    if (n < 0 || n >= arr.length) return;
+    [arr[idx], arr[n]] = [arr[n], arr[idx]];
+    this.save(true);
+    this.openDashboardConfig();
+  },
+
+  // ==================== 2. PROJECTS LIST & WORKSPACE ====================
+  renderProjects() {
+    const projs = this.data.projects.filter(p => !p.deletedAt);
+    return `
+      <div class="page-header">
+        <div><h1 class="page-title">Mis Proyectos</h1><p class="page-sub">Transforma ideas en planes ejecutables con materiales, presupuestos y cronogramas.</p></div>
+        <div class="flex-gap">
+          <button class="btn btn-secondary" onclick="App.openTemplatesModal()">📋 Usar plantilla</button>
+          <button class="btn btn-primary" onclick="App.openProjectModal()">＋ Nuevo proyecto</button>
+        </div>
+      </div>
+      <div class="grid grid-3">
+        ${projs.map(p => {
+          const coverStyle = p.cover?.startsWith('data:') || p.cover?.startsWith('http') ? `background-image:url('${p.cover}')` : `background:${p.cover || 'linear-gradient(135deg,var(--accent),#1e293b)'}`;
+          return `<div class="card card-hover" style="cursor:pointer;display:flex;flex-direction:column" onclick="App.nav('project_detail',{projectId:'${p.id}',projectTab:'resumen'})">
+            <div class="project-cover" style="${coverStyle}">
+              <div class="flex-between" style="width:100%">
+                <span style="font-size:1.6rem">${p.icon || '📁'}</span>
+                <span class="badge" style="background:rgba(0,0,0,0.55);color:#fff;border:none">${esc(p.status)}</span>
+              </div>
+            </div>
+            <h3 style="font-size:1.05rem;margin-bottom:4px">${esc(p.name)}</h3>
+            <p class="small muted" style="flex:1;margin-bottom:10px">${esc(p.description).slice(0,110)}${p.description.length>110?'...':''}</p>
+            <div class="flex-gap" style="margin-bottom:10px">
+              <span class="badge badge-accent">${esc(p.category)}</span>
+              <span class="badge">${esc(p.priority)}</span>
+            </div>
+            <div class="flex-between small" style="margin-bottom:4px"><span class="muted">Progreso</span><b>${p.progress}%</b></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${p.progress}%"></div></div>
+          </div>`;
+        }).join('') || '<div class="empty-state">No hay proyectos activos. ¡Crea uno nuevo o usa una plantilla!</div>'}
+      </div>
+    `;
+  },
+
+  renderProjectDetail() {
+    const p = this.data.projects.find(x => x.id === this.selectedProjectId && !x.deletedAt);
+    if (!p) return `<div class="empty-state">Proyecto no encontrado. <button class="btn btn-primary" onclick="App.nav('projects')">Volver</button></div>`;
+    const coverStyle = p.cover?.startsWith('data:') || p.cover?.startsWith('http') ? `background-image:url('${p.cover}')` : `background:${p.cover || 'linear-gradient(135deg,var(--accent),#1e293b)'}`;
+    const tabs = [
+      { id: 'resumen', label: '📊 Resumen' },
+      { id: 'tareas', label: '✅ Tareas' },
+      { id: 'notas', label: '📝 Notas' },
+      { id: 'materiales', label: '📦 Materiales' },
+      { id: 'presupuesto', label: '💰 Presupuesto' },
+      { id: 'archivos', label: '📎 Archivos y referencias' },
+      { id: 'cronograma', label: '📈 Cronograma' },
+      { id: 'diario', label: '📓 Diario de progreso' }
+    ];
+    return `
+      <div class="flex-between" style="margin-bottom:10px">
+        <button class="btn btn-ghost btn-sm" onclick="App.nav('projects')">← Volver a Mis proyectos</button>
+        <div class="flex-gap">
+          <button class="btn btn-secondary btn-sm" onclick="App.saveProjectAsTemplate('${p.id}')">📋 Guardar como plantilla</button>
+          <button class="btn btn-secondary btn-sm" onclick="App.openProjectModal('${p.id}')">✏️ Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="App.softDelete('projects','${p.id}','projects')">🗑️ Papelera</button>
+        </div>
+      </div>
+      <div class="project-cover project-cover-lg" style="${coverStyle}">
+        <div style="width:100%;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+          <div>
+            <div class="flex-gap" style="margin-bottom:6px">
+              <span style="font-size:2rem">${p.icon || '📁'}</span>
+              <span class="badge" style="background:rgba(0,0,0,0.55);color:#fff;border:none">${esc(p.category)}</span>
+              <span class="badge" style="background:rgba(0,0,0,0.55);color:#fff;border:none">${esc(p.status)}</span>
+              <span class="badge" style="background:rgba(0,0,0,0.55);color:#fff;border:none">Prioridad: ${esc(p.priority)}</span>
+            </div>
+            <h1 style="color:#fff;font-size:1.65rem">${esc(p.name)}</h1>
+          </div>
+          <div style="min-width:180px;background:rgba(0,0,0,0.55);padding:10px 14px;border-radius:8px;color:#fff">
+            <div class="flex-between small"><span>Progreso global</span><b>${p.progress}%</b></div>
+            <div class="progress-bar" style="margin-top:5px"><div class="progress-fill" style="width:${p.progress}%"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="tabs">
+        ${tabs.map(t => `<button class="tab-btn ${this.projectTab===t.id?'active':''}" onclick="App.nav('project_detail',{projectId:'${p.id}',projectTab:'${t.id}'})">${t.label}</button>`).join('')}
+      </div>
+      <div>${this.renderProjectTab(p)}</div>
+    `;
+  },
+
+  renderProjectTab(p) {
+    const pTasks = this.data.tasks.filter(t => t.projectId === p.id && !t.deletedAt);
+    const pMats = this.data.materials.filter(m => m.projectId === p.id);
+    const pExp = this.data.expenses.filter(e => e.projectId === p.id);
+    const pNotes = this.data.notes.filter(n => n.projectId === p.id && !n.deletedAt);
+    const pFiles = this.data.library.filter(l => !l.deletedAt && l.projectIds.includes(p.id));
+    const pJournal = this.data.journal.filter(j => j.projectId === p.id).sort((a,b)=>b.date.localeCompare(a.date));
+
+    // A. RESUMEN
+    if (this.projectTab === 'resumen') {
+      const spent = pExp.reduce((a, b) => a + Number(b.amount || 0), 0);
+      return `<div class="grid grid-2">
+        <div class="card">
+          <h3 style="margin-bottom:8px">Descripción y Metas</h3>
+          <p class="muted" style="margin-bottom:14px;line-height:1.5">${esc(p.description)}</p>
+          <div class="flex-gap small" style="margin-bottom:14px">
+            <span class="badge">Inicio: ${fmtDate(p.startDate)}</span>
+            <span class="badge">Meta fin: ${fmtDate(p.endDate)}</span>
+            ${(p.tags||[]).map(tg => `<span class="badge badge-accent">#${esc(tg)}</span>`).join('')}
+          </div>
+          <div class="flex-between" style="margin-bottom:8px"><h4>🎯 Objetivos clave</h4><button class="btn btn-secondary btn-sm" onclick="App.addObjective('${p.id}')">＋ Objetivo</button></div>
+          ${(p.objectives||[]).map(o => `<label class="flex-gap" style="padding:6px 0;cursor:pointer">
+            <input type="checkbox" class="check-box" ${o.done?'checked':''} onchange="App.toggleObjective('${p.id}','${o.id}')">
+            <span style="${o.done?'text-decoration:line-through;color:var(--text-muted)':''}">${esc(o.text)}</span>
+          </label>`).join('') || '<p class="small muted">Sin objetivos definidos.</p>'}
+        </div>
+        <div class="grid" style="gap:12px">
+          <div class="card">
+            <h3 style="margin-bottom:10px">Estado del Proyecto</h3>
+            <div class="grid grid-2">
+              <div style="background:var(--bg-surface-2);padding:10px;border-radius:8px"><div class="small muted">Tareas</div><b>${pTasks.filter(t=>t.statusId==='done').length} / ${pTasks.length} hechas</b></div>
+              <div style="background:var(--bg-surface-2);padding:10px;border-radius:8px"><div class="small muted">Materiales</div><b>${pMats.filter(m=>m.status==='Comprado').length} / ${pMats.length} comprados</b></div>
+              <div style="background:var(--bg-surface-2);padding:10px;border-radius:8px"><div class="small muted">Presupuesto</div><b>${fmtMoney(spent)} / ${fmtMoney(p.budgetEstimated)}</b></div>
+              <div style="background:var(--bg-surface-2);padding:10px;border-radius:8px"><div class="small muted">Referencias</div><b>${pFiles.length} archivos</b></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:8px">Próximas tareas</h3>
+            ${pTasks.filter(t=>t.statusId!=='done').slice(0,4).map(t => `<div class="flex-between small" style="padding:5px 0;border-bottom:1px solid var(--border-subtle)"><span>${esc(t.title)}</span><span class="muted">${fmtDate(t.dueDate)}</span></div>`).join('') || '<span class="small muted">Sin tareas pendientes</span>'}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    // B. TAREAS
+    if (this.projectTab === 'tareas') {
+      return `
+        <div class="flex-between" style="margin-bottom:12px">
+          <h3>Tareas por etapas</h3>
+          <button class="btn btn-primary btn-sm" onclick="App.openTaskModal(null,'${p.id}')">＋ Añadir tarea</button>
+        </div>
+        ${this.renderTaskTable(pTasks, true)}
+      `;
+    }
+
+    // C. NOTAS DEL PROYECTO
+    if (this.projectTab === 'notas') {
+      return `
+        <div class="flex-between" style="margin-bottom:12px">
+          <h3>Notas y documentación del proyecto</h3>
+          <button class="btn btn-primary btn-sm" onclick="App.createNote('${p.id}')">＋ Nueva nota en este proyecto</button>
+        </div>
+        <div class="grid grid-3">
+          ${pNotes.map(n => `<div class="card card-hover" style="cursor:pointer" onclick="App.nav('notes',{noteId:'${n.id}'})">
+            <div class="flex-between"><b>${esc(n.title)}</b><span class="small muted">${fmtDate(n.updatedAt)}</span></div>
+            <p class="small muted" style="margin-top:8px">${esc(n.content.replace(/<[^>]+>/g,' ')).slice(0,110)}...</p>
+          </div>`).join('') || '<div class="empty-state">No hay notas vinculadas a este proyecto aún.</div>'}
+        </div>
+      `;
+    }
+
+    // D. MATERIALES
+    if (this.projectTab === 'materiales') {
+      const totalMat = pMats.reduce((a, m) => a + (Number(m.qty)*Number(m.unitPrice)), 0);
+      return `
+        <div class="flex-between" style="margin-bottom:12px">
+          <div><h3>Lista de Materiales</h3><p class="small muted">Costo total estimado de materiales: <b>${fmtMoney(totalMat)}</b></p></div>
+          <button class="btn btn-primary btn-sm" onclick="App.openMaterialModal(null,'${p.id}')">＋ Añadir material</button>
+        </div>
+        ${this.renderMaterialsTable(pMats)}
+      `;
+    }
+
+    // E. PRESUPUESTO
+    if (this.projectTab === 'presupuesto') {
+      const est = Number(p.budgetEstimated || 0);
+      const spent = pExp.reduce((a, e) => a + Number(e.amount || 0), 0);
+      const rem = est - spent;
+      const pct = est > 0 ? Math.min(100, Math.round((spent/est)*100)) : 0;
+      const byCat = {};
+      pExp.forEach(e => { byCat[e.category || 'Otros'] = (byCat[e.category || 'Otros'] || 0) + Number(e.amount || 0); });
+
+      return `
+        <div class="grid grid-3" style="margin-bottom:16px">
+          <div class="card"><div class="small muted">Presupuesto estimado</div><div style="font-size:1.5rem;font-weight:700">${fmtMoney(est)}</div></div>
+          <div class="card"><div class="small muted">Total gastado</div><div style="font-size:1.5rem;font-weight:700;color:var(--warning)">${fmtMoney(spent)} (${pct}%)</div></div>
+          <div class="card"><div class="small muted">Restante</div><div style="font-size:1.5rem;font-weight:700;color:${rem>=0?'var(--success)':'var(--danger)'}">${fmtMoney(rem)}</div></div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="flex-between small" style="margin-bottom:6px"><span>Ejecución del presupuesto</span><b>${pct}%</b></div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${rem<0?'var(--danger)':'var(--accent)'}"></div></div>
+          <div class="flex-gap" style="margin-top:12px">
+            ${Object.entries(byCat).map(([c,v]) => `<span class="badge">${esc(c)}: <b>${fmtMoney(v)}</b></span>`).join('')}
+          </div>
+        </div>
+        <div class="flex-between" style="margin-bottom:10px"><h3>Registro de gastos</h3><button class="btn btn-primary btn-sm" onclick="App.openExpenseModal('${p.id}')">＋ Registrar gasto</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Concepto</th><th>Categoría</th><th>Fecha</th><th>Monto</th><th>Notas</th><th></th></tr></thead><tbody>
+          ${pExp.map(e => `<tr><td><b>${esc(e.title)}</b></td><td><span class="badge">${esc(e.category)}</span></td><td>${fmtDate(e.date)}</td><td><b>${fmtMoney(e.amount)}</b></td><td class="small muted">${esc(e.notes)}</td><td><button class="btn btn-ghost btn-sm" onclick="App.deleteExpense('${e.id}')">🗑️</button></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Sin gastos registrados</td></tr>'}
+        </tbody></table></div>
+      `;
+    }
+
+    // F. ARCHIVOS Y REFERENCIAS
+    if (this.projectTab === 'archivos') {
+      return `
+        <div class="flex-between" style="margin-bottom:12px">
+          <h3>Archivos, Imágenes y Referencias</h3>
+          <button class="btn btn-primary btn-sm" onclick="App.openLibraryModal(null,'${p.id}')">＋ Subir archivo o enlace</button>
+        </div>
+        <div class="grid grid-3">
+          ${pFiles.map(f => this.renderLibraryCard(f)).join('') || '<div class="empty-state">No hay archivos vinculados a este proyecto.</div>'}
+        </div>
+      `;
+    }
+
+    // G. CRONOGRAMA
+    if (this.projectTab === 'cronograma') {
+      const stages = p.stages || [];
+      const allDates = [...stages.flatMap(s=>[s.startDate,s.endDate]), ...pTasks.flatMap(t=>[t.startDate,t.dueDate])].filter(Boolean).sort();
+      const minD = allDates[0] ? new Date(allDates[0]+'T12:00:00').getTime() : Date.now();
+      const maxD = allDates[allDates.length-1] ? new Date(allDates[allDates.length-1]+'T12:00:00').getTime() : minD + 86400000*14;
+      const span = Math.max(86400000, maxD - minD);
+      const pos = (s, e) => {
+        const st = s ? new Date(s+'T12:00:00').getTime() : minD;
+        const en = e ? new Date(e+'T12:00:00').getTime() : st + 86400000*2;
+        const left = Math.max(0, Math.min(92, ((st - minD)/span)*100));
+        const width = Math.max(6, Math.min(100-left, ((en - st)/span)*100));
+        return { left, width };
+      };
+      return `
+        <div class="flex-between" style="margin-bottom:12px">
+          <div><h3>Cronograma y Etapas</h3><p class="small muted">Visualización de duración, dependencias y retrasos</p></div>
+          <button class="btn btn-primary btn-sm" onclick="App.openStageModal('${p.id}')">＋ Nueva etapa</button>
+        </div>
+        <div class="card">
+          ${stages.map(s => {
+            const r = pos(s.startDate, s.endDate);
+            const sTasks = pTasks.filter(t => t.stageId === s.id);
+            return `<div style="margin-bottom:14px">
+              <div class="timeline-row">
+                <div><b>${esc(s.name)}</b><div class="small muted">${fmtDate(s.startDate)} → ${fmtDate(s.endDate)}</div></div>
+                <div class="timeline-track"><div class="timeline-bar" style="left:${r.left}%;width:${r.width}%;background:${s.color||'var(--accent)'}">${esc(s.name)}</div></div>
+              </div>
+              ${sTasks.map(t => {
+                const tr = pos(t.startDate || t.dueDate, t.dueDate);
+                const late = t.dueDate && t.dueDate < todayStr() && t.statusId !== 'done';
+                return `<div class="timeline-row" style="padding-left:16px">
+                  <div class="small">${t.statusId==='done'?'✅':'▫'} ${esc(t.title)} ${late?'<span class="badge badge-danger">Retrasada</span>':''}</div>
+                  <div class="timeline-track" style="height:18px"><div class="timeline-bar" style="top:2px;height:14px;left:${tr.left}%;width:${tr.width}%;background:${late?'var(--danger)':(t.statusId==='done'?'var(--success)':'#64748b')}"></div></div>
+                </div>`;
+              }).join('')}
+            </div>`;
+          }).join('') || '<div class="empty-state">Agrega etapas para visualizar tu línea de tiempo.</div>'}
+        </div>
+      `;
+    }
+
+    // H. DIARIO DE PROGRESO
+    if (this.projectTab === 'diario') {
+      return `
+        <div class="flex-between" style="margin-bottom:12px">
+          <h3>Diario de Progreso</h3>
+          <button class="btn btn-primary btn-sm" onclick="App.openJournalModal('${p.id}')">＋ Registrar avance</button>
+        </div>
+        <div class="grid">
+          ${pJournal.map(j => `<div class="card">
+            <div class="flex-between" style="margin-bottom:8px"><b>${esc(j.title)}</b><span class="badge">${fmtDate(j.date)}</span></div>
+            <p style="line-height:1.55;margin-bottom:10px">${esc(j.content)}</p>
+            ${(j.photos||[]).length ? `<div class="flex-gap">${j.photos.map(ph => `<img src="${ph.dataUrl}" style="height:110px;border-radius:8px;border:1px solid var(--border)">`).join('')}</div>` : ''}
+          </div>`).join('') || '<div class="empty-state">Registra tu primer avance con fotos y observaciones.</div>'}
+        </div>
+      `;
+    }
+  },
+
+  // ==================== 3. GLOBAL TASKS (LIST / KANBAN / CALENDAR) ====================
+  renderTasks() {
+    const projs = this.data.projects.filter(p => !p.deletedAt);
+    const tasks = this.data.tasks.filter(t => !t.deletedAt && (this.taskFilterProject === 'all' || t.projectId === this.taskFilterProject));
+    return `
+      <div class="page-header">
+        <div><h1 class="page-title">Administrador de Tareas</h1><p class="page-sub">Lista, Kanban personalizable y vista calendario</p></div>
+        <div class="flex-gap">
+          <select class="select" style="width:auto" onchange="App.taskFilterProject=this.value;App.render()">
+            <option value="all">Todos los proyectos</option>
+            ${projs.map(p => `<option value="${p.id}" ${this.taskFilterProject===p.id?'selected':''}>${p.icon} ${esc(p.name)}</option>`).join('')}
+          </select>
+          <button class="btn btn-secondary btn-sm" onclick="App.openCustomStatusModal()">🏷️ Estados</button>
+          <button class="btn btn-primary" onclick="App.openTaskModal()">＋ Nueva tarea</button>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn ${this.taskView==='list'?'active':''}" onclick="App.taskView='list';App.render()">📋 Lista</button>
+        <button class="tab-btn ${this.taskView==='kanban'?'active':''}" onclick="App.taskView='kanban';App.render()">🗂️ Tablero Kanban</button>
+        <button class="tab-btn ${this.taskView==='calendar'?'active':''}" onclick="App.taskView='calendar';App.render()">📅 Calendario</button>
+      </div>
+      ${this.taskView==='list' ? this.renderTaskTable(tasks) : this.taskView==='kanban' ? this.renderKanban(tasks) : this.renderCalMonth(tasks)}
+    `;
+  },
+
+  renderTaskTable(tasks, insideProject = false) {
+    return `<div class="table-wrap"><table><thead><tr><th style="width:34px"></th><th>Tarea</th>${insideProject?'':'<th>Proyecto</th>'}<th>Estado</th><th>Prioridad</th><th>Fecha límite</th><th>Acciones</th></tr></thead><tbody>
+      ${tasks.map(t => {
+        const p = this.data.projects.find(x => x.id === t.projectId);
+        const st = this.data.taskStatuses.find(s => s.id === t.statusId) || this.data.taskStatuses[0];
+        const done = t.statusId === 'done';
+        const subDone = (t.subtasks||[]).filter(s=>s.done).length;
+        return `<tr>
+          <td><input type="checkbox" class="check-box" ${done?'checked':''} onchange="App.toggleTaskDone('${t.id}')"></td>
+          <td>
+            <div style="font-weight:600;${done?'text-decoration:line-through;color:var(--text-muted)':''}">${esc(t.title)}</div>
+            <div class="flex-gap small muted">
+              ${(t.subtasks||[]).length ? `<span>☑ ${subDone}/${t.subtasks.length}</span>` : ''}
+              ${(t.dependencies||[]).length ? `<span>🔗 ${t.dependencies.length} dep.</span>` : ''}
+              ${(t.tags||[]).map(tg => `<span class="badge">#${esc(tg)}</span>`).join('')}
+            </div>
+          </td>
+          ${insideProject ? '' : `<td class="small">${p ? p.icon+' '+esc(p.name) : '<span class="muted">Personal</span>'}</td>`}
+          <td><span class="badge" style="border-color:${st.color};color:${st.color}">${esc(st.name)}</span></td>
+          <td><span class="badge ${t.priority==='Alta'?'badge-danger':t.priority==='Media'?'badge-warning':''}">${esc(t.priority)}</span></td>
+          <td class="small">${fmtDate(t.dueDate)}</td>
+          <td>
+            <button class="btn btn-ghost btn-sm" onclick="App.openTaskModal('${t.id}')">✏️</button>
+            <button class="btn btn-ghost btn-sm" onclick="App.softDelete('tasks','${t.id}')">🗑️</button>
+          </td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="7" class="muted">No hay tareas en esta vista.</td></tr>'}
+    </tbody></table></div>`;
+  },
+
+  renderKanban(tasks) {
+    return `<div class="kanban-board">
+      ${this.data.taskStatuses.map(st => {
+        const colTasks = tasks.filter(t => t.statusId === st.id);
+        return `<div class="kanban-col" ondragover="event.preventDefault()" ondrop="App.dropTask(event,'${st.id}')">
+          <div class="kanban-col-head">
+            <span style="color:${st.color}">● ${esc(st.name)}</span>
+            <span class="badge">${colTasks.length}</span>
+          </div>
+          <div class="kanban-list">
+            ${colTasks.map(t => {
+              const p = this.data.projects.find(x => x.id === t.projectId);
+              return `<div class="kanban-card" draggable="true" ondragstart="event.dataTransfer.setData('text/plain','${t.id}')" onclick="App.openTaskModal('${t.id}')">
+                <div style="font-weight:600;margin-bottom:5px">${esc(t.title)}</div>
+                <div class="flex-between small muted">
+                  <span>${p ? p.icon+' '+esc(p.name.slice(0,18)) : 'Personal'}</span>
+                  <span class="badge ${t.priority==='Alta'?'badge-danger':''}">${esc(t.priority)}</span>
+                </div>
+                ${t.dueDate ? `<div class="small muted" style="margin-top:4px">📅 ${fmtDate(t.dueDate)}</div>` : ''}
+              </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  },
+
+  dropTask(ev, statusId) {
+    ev.preventDefault();
+    const id = ev.dataTransfer.getData('text/plain');
+    const t = this.data.tasks.find(x => x.id === id);
+    if (t) {
+      t.statusId = statusId;
+      t.completedAt = statusId === 'done' ? todayStr() : null;
+      this.save(true, `Moviste "${t.title}"`, '🗂️');
+    }
+  },
+
+  toggleTaskDone(id) {
+    const t = this.data.tasks.find(x => x.id === id);
+    if (!t) return;
+    t.statusId = t.statusId === 'done' ? 'pending' : 'done';
+    t.completedAt = t.statusId === 'done' ? todayStr() : null;
+    this.save(true, t.statusId==='done' ? `Completaste "${t.title}"` : `Reabriste "${t.title}"`, '✅');
+  },
+
+  openCustomStatusModal() {
+    this.openModal('Estados de Tareas Personalizados', `
+      ${this.data.taskStatuses.map(s => `<div class="flex-between" style="padding:7px;background:var(--bg-surface-2);border-radius:6px;margin-bottom:6px">
+        <span style="color:${s.color};font-weight:600">● ${esc(s.name)}</span>
+        ${['pending','done'].includes(s.id) ? '<span class="small muted">Base</span>' : `<button class="btn btn-ghost btn-sm" onclick="App.deleteStatus('${s.id}')">🗑️</button>`}
+      </div>`).join('')}
+      <hr style="border-color:var(--border);margin:12px 0">
+      <div class="form-row">
+        <input id="newStName" class="input" placeholder="Nuevo estado (ej: Bloqueada)">
+        <input id="newStColor" type="color" class="input" value="#8b5cf6" style="height:38px">
+      </div>
+    `, `<button class="btn btn-primary" onclick="App.addCustomStatus()">Añadir estado</button>`);
+  },
+  addCustomStatus() {
+    const name = document.getElementById('newStName').value.trim();
+    const color = document.getElementById('newStColor').value;
+    if (!name) return;
+    this.data.taskStatuses.splice(this.data.taskStatuses.length - 1, 0, { id: UID(), name, color });
+    this.save(true);
+    this.openCustomStatusModal();
+  },
+  deleteStatus(id) {
+    this.data.tasks.forEach(t => { if (t.statusId === id) t.statusId = 'pending'; });
+    this.data.taskStatuses = this.data.taskStatuses.filter(s => s.id !== id);
+    this.save(true);
+    this.openCustomStatusModal();
+  },
+
+  // ==================== 4. ADVANCED NOTES SYSTEM ====================
+  renderNotes() {
+    const notes = this.data.notes.filter(n => !n.deletedAt);
+    const filtered = notes.filter(n => {
+      if (this.noteFolderFilter === 'fav' && !n.favorite) return false;
+      else if (this.noteFolderFilter !== 'all' && this.noteFolderFilter !== 'fav' && n.folderId !== this.noteFolderFilter) return false;
+      if (this.noteSearch && !(n.title + ' ' + (n.tags||[]).join(' ') + ' ' + n.content).toLowerCase().includes(this.noteSearch.toLowerCase())) return false;
+      return true;
+    }).sort((a,b) => (b.pinned?1:0) - (a.pinned?1:0) || (b.updatedAt||'').localeCompare(a.updatedAt||''));
+
+    if (!this.selectedNoteId && filtered[0]) this.selectedNoteId = filtered[0].id;
+    const active = notes.find(n => n.id === this.selectedNoteId);
+
+    const renderFolders = (parentId = null, depth = 0) => this.data.noteFolders.filter(f => f.parentId === parentId).map(f => `
+      <button class="nav-item ${this.noteFolderFilter===f.id?'active':''}" style="padding-left:${11+depth*14}px" onclick="App.noteFolderFilter='${f.id}';App.render()">
+        <span>📂</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</span>
+      </button>${renderFolders(f.id, depth + 1)}`).join('');
+
+    return `
+      <div class="page-header" style="margin-bottom:12px">
+        <div><h1 class="page-title">Sistema de Notas Avanzado</h1></div>
+        <div class="flex-gap">
+          <button class="btn btn-secondary btn-sm" onclick="App.openFolderModal()">📁 Nueva carpeta</button>
+          <button class="btn btn-primary btn-sm" onclick="App.createNote()">＋ Nueva nota</button>
+        </div>
+      </div>
+      <div class="notes-layout">
+        <!-- FOLDERS -->
+        <div class="notes-pane">
+          <div class="notes-pane-head"><span>Carpetas</span></div>
+          <div class="notes-pane-body">
+            <button class="nav-item ${this.noteFolderFilter==='all'?'active':''}" onclick="App.noteFolderFilter='all';App.render()"><span>🗂️</span>Todas (${notes.length})</button>
+            <button class="nav-item ${this.noteFolderFilter==='fav'?'active':''}" onclick="App.noteFolderFilter='fav';App.render()"><span>⭐</span>Favoritas</button>
+            <div class="nav-sep"></div>
+            ${renderFolders(null, 0)}
+          </div>
+        </div>
+        <!-- LIST -->
+        <div class="notes-pane">
+          <div class="notes-pane-head"><input class="input" style="padding:5px 8px" placeholder="🔍 Buscar notas..." value="${esc(this.noteSearch)}" oninput="App.noteSearch=this.value;App.refreshNoteList()"></div>
+          <div id="noteListPane" class="notes-pane-body">
+            ${this.buildNoteListHtml(filtered)}
+          </div>
+        </div>
+        <!-- EDITOR -->
+        <div class="notes-pane">
+          ${active ? `
+            <div class="notes-pane-head" style="gap:8px;flex-wrap:wrap">
+              <input class="input" style="font-weight:700;border:none;background:transparent;font-size:1.05rem;flex:1;min-width:160px" value="${esc(active.title)}" oninput="App.updateNoteField('${active.id}','title',this.value)">
+              <div class="flex-gap">
+                <button class="icon-btn" title="Fijar" onclick="App.toggleNoteProp('${active.id}','pinned')">${active.pinned?'📌':'📍'}</button>
+                <button class="icon-btn" title="Favorito" onclick="App.toggleNoteProp('${active.id}','favorite')">${active.favorite?'⭐':'☆'}</button>
+                <button class="btn btn-secondary btn-sm" onclick="App.convertNoteToTask('${active.id}')">→ Tarea</button>
+                <button class="btn btn-secondary btn-sm" onclick="App.convertNoteToProject('${active.id}')">→ Proyecto</button>
+                <button class="btn btn-ghost btn-sm" onclick="App.openNoteHistory('${active.id}')">🕒 Historial</button>
+                <button class="btn btn-ghost btn-sm" onclick="App.softDelete('notes','${active.id}')">🗑️</button>
+              </div>
+            </div>
+            <div class="flex-gap small" style="padding:6px 12px;border-bottom:1px solid var(--border);background:var(--bg-surface-2)">
+              <select class="select" style="width:auto;padding:3px 8px" onchange="App.updateNoteField('${active.id}','projectId',this.value||null)">
+                <option value="">Sin proyecto vinculado</option>
+                ${this.data.projects.filter(p=>!p.deletedAt).map(p=>`<option value="${p.id}" ${active.projectId===p.id?'selected':''}>${p.icon} ${esc(p.name)}</option>`).join('')}
+              </select>
+              <select class="select" style="width:auto;padding:3px 8px" onchange="App.updateNoteField('${active.id}','folderId',this.value||null)">
+                <option value="">Sin carpeta</option>
+                ${this.data.noteFolders.map(f=>`<option value="${f.id}" ${active.folderId===f.id?'selected':''}>📂 ${esc(f.name)}</option>`).join('')}
+              </select>
+              <input class="input" style="width:160px;padding:3px 8px" placeholder="Etiquetas (coma)" value="${esc((active.tags||[]).join(', '))}" onchange="App.updateNoteTags('${active.id}',this.value)">
+            </div>
+            <div class="editor-toolbar">
+              <button class="btn btn-ghost btn-sm" onclick="App.execCmd('formatBlock','H1')">H1</button>
+              <button class="btn btn-ghost btn-sm" onclick="App.execCmd('formatBlock','H2')">H2</button>
+              <button class="btn btn-ghost btn-sm" onclick="App.execCmd('bold')"><b>B</b></button>
+              <button class="btn btn-ghost btn-sm" onclick="App.execCmd('italic')"><i>I</i></button>
+              <button class="btn btn-ghost btn-sm" onclick="App.execCmd('insertUnorderedList')">• Lista</button>
+              <button class="btn btn-ghost btn-sm" onclick="App.execCmd('insertOrderedList')">1. Lista</button>
+              <button class="btn btn-ghost btn-sm" onclick="App.insertCheck()">☑ Casilla</button>
+              <button class="btn btn-ghost btn-sm" onclick="App.insertTable()">▦ Tabla</button>
+              <button class="btn btn-ghost btn-sm" onclick="App.insertCode()">&lt;/&gt; Código</button>
+              <button class="btn btn-ghost btn-sm" onclick="App.insertNoteLink()">🔗 Enlazar nota</button>
+              <label class="btn btn-ghost btn-sm" style="cursor:pointer">🖼️ Imagen<input type="file" accept="image/*" hidden onchange="App.insertImageFile(event)"></label>
+              <button class="btn btn-ghost btn-sm" onclick="App.execCmd('insertHorizontalRule')">―</button>
+            </div>
+            <div id="noteEditorArea" class="editor-area" contenteditable="true" oninput="App.onNoteEdit('${active.id}',this.innerHTML)"></div>
+          ` : '<div class="empty-state" style="margin:20px">Selecciona o crea una nota para comenzar.</div>'}
+        </div>
+      </div>
+    `;
+  },
+
+  buildNoteListHtml(filtered) {
+    return filtered.map(n => `
+      <div style="padding:9px;border-radius:6px;cursor:pointer;margin-bottom:4px;border:1px solid ${n.id===this.selectedNoteId?'var(--accent)':'transparent'};background:${n.id===this.selectedNoteId?'var(--accent-soft)':'var(--bg-surface-2)'}" onclick="App.selectedNoteId='${n.id}';App.render()">
+        <div class="flex-between"><b>${n.pinned?'📌 ':''}${esc(n.title)}</b><span>${n.favorite?'⭐':''}</span></div>
+        <div class="small muted" style="margin-top:3px">${fmtDate(n.updatedAt)}</div>
+      </div>`).join('') || '<div class="small muted" style="padding:10px">Sin notas</div>';
+  },
+  refreshNoteList() {
+    const notes = this.data.notes.filter(n => !n.deletedAt).filter(n => {
+      if (this.noteFolderFilter === 'fav' && !n.favorite) return false;
+      else if (this.noteFolderFilter !== 'all' && this.noteFolderFilter !== 'fav' && n.folderId !== this.noteFolderFilter) return false;
+      if (this.noteSearch && !(n.title + ' ' + n.content).toLowerCase().includes(this.noteSearch.toLowerCase())) return false;
+      return true;
+    });
+    const el = document.getElementById('noteListPane');
+    if (el) el.innerHTML = this.buildNoteListHtml(notes);
+  },
+
+  createNote(projectId = null) {
+    const n = {
+      id: UID(), projectId, folderId: (this.noteFolderFilter!=='all'&&this.noteFolderFilter!=='fav') ? this.noteFolderFilter : null,
+      title: 'Nueva nota sin título', content: '<p>Escribe aquí tus ideas...</p>',
+      tags: [], favorite: false, pinned: false, linkedNoteIds: [], history: [],
+      createdAt: todayStr(), updatedAt: todayStr()
+    };
+    this.data.notes.unshift(n);
+    this.selectedNoteId = n.id;
+    this.route = 'notes';
+    this.save(true, 'Nota creada', '📝');
+  },
+  onNoteEdit(id, html) {
+    const n = this.data.notes.find(x => x.id === id);
+    if (!n) return;
+    n.content = sanitizeHtml(html);
+    n.updatedAt = todayStr();
+    this.save(false); // Never re-render while typing!
+  },
+  updateNoteField(id, field, val) {
+    const n = this.data.notes.find(x => x.id === id);
+    if (n) { n[field] = val; n.updatedAt = todayStr(); this.save(false); }
+  },
+  updateNoteTags(id, str) {
+    const n = this.data.notes.find(x => x.id === id);
+    if (n) { n.tags = str.split(',').map(s=>s.trim()).filter(Boolean); this.save(false); }
+  },
+  toggleNoteProp(id, prop) {
+    const n = this.data.notes.find(x => x.id === id);
+    if (n) { n[prop] = !n[prop]; this.save(true); }
+  },
+  execCmd(cmd, val = null) { document.execCommand(cmd, false, val); const ed = document.getElementById('noteEditorArea'); if(ed) ed.dispatchEvent(new Event('input')); },
+  insertCheck() { this.execCmd('insertHTML', '<div><input type="checkbox"> Elemento de lista</div>'); },
+  insertTable() { this.execCmd('insertHTML', '<table><tr><th>Columna 1</th><th>Columna 2</th></tr><tr><td>Dato</td><td>Dato</td></tr></table><p><br></p>'); },
+  insertCode() { this.execCmd('insertHTML', '<pre>// Bloque de código</pre><p><br></p>'); },
+  insertImageFile(ev) {
+    const f = ev.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => this.execCmd('insertHTML', `<img src="${r.result}" alt="${esc(f.name)}">`);
+    r.readAsDataURL(f);
+  },
+  insertNoteLink() {
+    const opts = this.data.notes.filter(n => !n.deletedAt && n.id !== this.selectedNoteId);
+    if (!opts.length) return this.toast('No hay otras notas para enlazar.');
+    this.openModal('Enlazar con otra nota', opts.map(o => `<button class="btn btn-secondary" style="width:100%;margin-bottom:6px;justify-content:flex-start" onclick="App.doInsertNoteLink('${o.id}','${esc(o.title)}')">📝 ${esc(o.title)}</button>`).join(''));
+  },
+  doInsertNoteLink(id, title) {
+    this.closeModal();
+    const ed = document.getElementById('noteEditorArea');
+    if (ed) { ed.focus(); this.execCmd('insertHTML', ` <a href="#" onclick="App.nav('notes',{noteId:'${id}'});return false">[[${title}]]</a> `); }
+  },
+  openNoteHistory(id) {
+    const n = this.data.notes.find(x => x.id === id);
+    if (!n) return;
+    this.openModal('Historial de modificaciones', `
+      <p class="small muted" style="margin-bottom:10px">Guarda una instantánea manual o restaura versiones previas.</p>
+      <button class="btn btn-primary btn-sm" style="margin-bottom:12px" onclick="App.snapshotNote('${n.id}')">📸 Guardar versión actual</button>
+      ${(n.history||[]).map((h,i) => `<div class="card" style="margin-bottom:8px">
+        <div class="flex-between"><b>Versión ${fmtDate(h.date)}</b><button class="btn btn-secondary btn-sm" onclick="App.restoreNoteHistory('${n.id}',${i})">Restaurar</button></div>
+      </div>`).join('') || '<div class="muted small">Aún no hay versiones guardadas.</div>'}
+    `);
+  },
+  snapshotNote(id) {
+    const n = this.data.notes.find(x => x.id === id);
+    if (n) { n.history = n.history || []; n.history.unshift({ date: todayStr(), content: n.content }); this.save(false); this.openNoteHistory(id); }
+  },
+  restoreNoteHistory(id, idx) {
+    const n = this.data.notes.find(x => x.id === id);
+    if (n && n.history[idx]) { n.content = n.history[idx].content; this.save(true); this.closeModal(); this.toast('Versión restaurada'); }
+  },
+  convertNoteToTask(id) {
+    const n = this.data.notes.find(x => x.id === id); if (!n) return;
+    this.data.tasks.unshift({ id: UID(), projectId: n.projectId, title: n.title, description: n.content.replace(/<[^>]+>/g,' ').slice(0,250), statusId: 'pending', priority: 'Media', dueDate: todayStr(3), subtasks: [], dependencies: [], tags: n.tags||[], createdAt: todayStr() });
+    this.save(true, `Nota "${n.title}" convertida en tarea`, '✅');
+    this.toast('Tarea creada desde la nota');
+  },
+  convertNoteToProject(id) {
+    const n = this.data.notes.find(x => x.id === id); if (!n) return;
+    const p = { id: UID(), name: n.title, description: n.content.replace(/<[^>]+>/g,' ').slice(0,250), cover: 'linear-gradient(135deg,var(--accent),#0f172a)', icon: '🚀', category: 'Personalizado', status: 'Planificación', createdAt: todayStr(), startDate: todayStr(), endDate: todayStr(30), priority: 'Media', progress: 0, autoProgress: true, tags: n.tags||[], objectives: [], stages: [], budgetEstimated: 0 };
+    this.data.projects.unshift(p);
+    n.projectId = p.id;
+    this.save(true, `Nota convertida en proyecto "${p.name}"`, '🚀');
+    this.nav('project_detail', { projectId: p.id });
+  },
+  openFolderModal() {
+    this.openModal('Nueva Carpeta de Notas', `
+      <div class="form-group"><label class="form-label">Nombre</label><input id="fldName" class="input"></div>
+      <div class="form-group"><label class="form-label">Carpeta superior (opcional)</label><select id="fldParent" class="select"><option value="">Raíz</option>${this.data.noteFolders.map(f=>`<option value="${f.id}">${esc(f.name)}</option>`).join('')}</select></div>
+    `, `<button class="btn btn-primary" onclick="App.saveFolder()">Crear</button>`);
+  },
+  saveFolder() {
+    const name = document.getElementById('fldName').value.trim(); if (!name) return;
+    this.data.noteFolders.push({ id: UID(), name, parentId: document.getElementById('fldParent').value || null });
+    this.closeModal(); this.save(true);
+  },
+
+  // ==================== 5. CALENDAR (MONTH / WEEK / DAY / AGENDA) ====================
+  renderCalendar() {
+    const modes = [{id:'month',l:'Mes'},{id:'week',l:'Semana'},{id:'day',l:'Día'},{id:'agenda',l:'Agenda'}];
+    const label = this.calDate.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+    return `
+      <div class="page-header">
+        <div><h1 class="page-title">Calendario y Planificación</h1><p class="page-sub" style="text-transform:capitalize">${label}</p></div>
+        <div class="flex-gap">
+          <button class="btn btn-secondary btn-sm" onclick="App.shiftCal(-1)">←</button>
+          <button class="btn btn-secondary btn-sm" onclick="App.calDate=new Date();App.render()">Hoy</button>
+          <button class="btn btn-secondary btn-sm" onclick="App.shiftCal(1)">→</button>
+          <button class="btn btn-primary btn-sm" onclick="App.openEventModal()">＋ Nuevo evento</button>
+        </div>
+      </div>
+      <div class="tabs">${modes.map(m => `<button class="tab-btn ${this.calMode===m.id?'active':''}" onclick="App.calMode='${m.id}';App.render()">${m.l}</button>`).join('')}</div>
+      ${this.calMode==='month' ? this.renderCalMonth() : this.calMode==='week' ? this.renderCalWeek() : this.calMode==='day' ? this.renderCalDay() : this.renderCalAgenda()}
+    `;
+  },
+
+  shiftCal(dir) {
+    if (this.calMode === 'month') this.calDate.setMonth(this.calDate.getMonth() + dir);
+    else if (this.calMode === 'week') this.calDate.setDate(this.calDate.getDate() + dir * 7);
+    else this.calDate.setDate(this.calDate.getDate() + dir);
+    this.render();
+  },
+
+  getCalItemsForDate(dateStr, customTasks = null) {
+    const tasks = (customTasks || this.data.tasks.filter(t => !t.deletedAt)).filter(t => t.dueDate === dateStr);
+    const events = this.data.events.filter(e => !e.deletedAt && e.date === dateStr);
+    const stages = [];
+    if (!customTasks) {
+      this.data.projects.filter(p => !p.deletedAt).forEach(p => {
+        (p.stages||[]).forEach(s => { if (s.endDate === dateStr) stages.push({ title: `Etapa: ${s.name}`, project: p.name, color: s.color }); });
+      });
+    }
+    return { tasks, events, stages };
+  },
+
+  renderCalMonth(customTasks = null) {
+    const y = this.calDate.getFullYear(), m = this.calDate.getMonth();
+    const first = new Date(y, m, 1);
+    const startOffset = (first.getDay() + 6) % 7; // Monday first
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const heads = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+    let cells = '';
+    for (let i = 0; i < startOffset; i++) cells += `<div class="cal-cell" style="opacity:0.35"></div>`;
+    for (let d = 1; d <= daysInMonth; d++) {
+      const ds = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const { tasks, events, stages } = this.getCalItemsForDate(ds, customTasks);
+      const isToday = ds === todayStr();
+      cells += `<div class="cal-cell ${isToday?'cal-today':''}">
+        <div class="cal-day-num"><span>${d}</span></div>
+        ${events.map(e => `<div class="cal-chip badge-accent" onclick="App.openEventModal('${e.id}')">📅 ${esc(e.title)}</div>`).join('')}
+        ${tasks.map(t => `<div class="cal-chip ${t.statusId==='done'?'badge-success':'badge-info'}" onclick="App.openTaskModal('${t.id}')">${t.statusId==='done'?'✓':'•'} ${esc(t.title)}</div>`).join('')}
+        ${stages.map(s => `<div class="cal-chip badge-warning">🏁 ${esc(s.title)}</div>`).join('')}
+      </div>`;
+    }
+    return `<div class="cal-grid">${heads.map(h=>`<div class="cal-head">${h}</div>`).join('')}${cells}</div>`;
+  },
+
+  renderCalWeek() {
+    const cur = new Date(this.calDate);
+    const day = (cur.getDay() + 6) % 7;
+    cur.setDate(cur.getDate() - day);
+    let cols = '';
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(cur); d.setDate(cur.getDate() + i);
+      const ds = d.toISOString().slice(0, 10);
+      const { tasks, events } = this.getCalItemsForDate(ds);
+      cols += `<div class="card">
+        <div style="font-weight:700;margin-bottom:8px;${ds===todayStr()?'color:var(--accent)':''}">${d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric'})}</div>
+        ${events.map(e=>`<div class="cal-chip badge-accent" style="margin-bottom:4px" onclick="App.openEventModal('${e.id}')">${e.startTime||''} ${esc(e.title)}</div>`).join('')}
+        ${tasks.map(t=>`<div class="cal-chip badge-info" style="margin-bottom:4px" onclick="App.openTaskModal('${t.id}')">✓ ${esc(t.title)}</div>`).join('')}
+      </div>`;
+    }
+    return `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">${cols}</div>`;
+  },
+
+  renderCalDay() {
+    const ds = this.calDate.toISOString().slice(0, 10);
+    const { tasks, events, stages } = this.getCalItemsForDate(ds);
+    return `<div class="card">
+      <h3 style="margin-bottom:12px">${fmtDate(ds)}</h3>
+      ${events.map(e=>`<div class="flex-between" style="padding:8px;background:var(--bg-surface-2);border-radius:6px;margin-bottom:6px"><span>📅 <b>${esc(e.title)}</b> (${e.startTime||'Todo el día'})</span><button class="btn btn-ghost btn-sm" onclick="App.openEventModal('${e.id}')">✏️</button></div>`).join('')}
+      ${tasks.map(t=>`<div class="flex-between" style="padding:8px;background:var(--bg-surface-2);border-radius:6px;margin-bottom:6px"><span>✅ ${esc(t.title)}</span><button class="btn btn-ghost btn-sm" onclick="App.openTaskModal('${t.id}')">Ver</button></div>`).join('')}
+      ${stages.map(s=>`<div class="badge badge-warning" style="margin-top:6px">🏁 ${esc(s.title)} (${esc(s.project)})</div>`).join('')}
+      ${(!events.length&&!tasks.length&&!stages.length)?'<div class="muted">Sin actividades programadas para este día.</div>':''}
+    </div>`;
+  },
+
+  renderCalAgenda() {
+    const list = [
+      ...this.data.events.filter(e=>!e.deletedAt).map(e=>({date:e.date, kind:'Evento', title:e.title, id:e.id, act:'event'})),
+      ...this.data.tasks.filter(t=>!t.deletedAt && t.dueDate).map(t=>({date:t.dueDate, kind:'Tarea', title:t.title, id:t.id, act:'task'}))
+    ].sort((a,b) => a.date.localeCompare(b.date));
+    return `<div class="card">${list.map(it=>`<div class="flex-between" style="padding:8px 0;border-bottom:1px solid var(--border-subtle)">
+      <div class="flex-gap"><span class="badge ${it.kind==='Evento'?'badge-accent':'badge-info'}">${it.kind}</span><b>${esc(it.title)}</b></div>
+      <span class="small muted">${fmtDate(it.date)}</span>
+    </div>`).join('') || '<div class="muted">Agenda vacía</div>'}</div>`;
+  },
+
+  // ==================== 6. MATERIALS & BUDGETS ====================
+  renderMaterials() {
+    const mats = this.data.materials;
+    const total = mats.reduce((a, m) => a + Number(m.qty)*Number(m.unitPrice), 0);
+    return `
+      <div class="page-header">
+        <div><h1 class="page-title">Materiales e Inventario</h1><p class="page-sub">Control global de insumos • Valor total: <b>${fmtMoney(total)}</b></p></div>
+        <button class="btn btn-primary" onclick="App.openMaterialModal()">＋ Añadir material</button>
+      </div>
+      ${this.renderMaterialsTable(mats, true)}
+    `;
+  },
+
+  renderMaterialsTable(mats, showProj = false) {
+    return `<div class="table-wrap"><table><thead><tr><th>Material</th>${showProj?'<th>Proyecto</th>':''}<th>Cantidad</th><th>P. Unitario</th><th>Total</th><th>Estado</th><th>Proveedor</th><th></th></tr></thead><tbody>
+      ${mats.map(m => {
+        const p = this.data.projects.find(x => x.id === m.projectId);
+        const stCls = m.status==='Comprado'||m.status==='En inventario'?'badge-success':m.status==='Pedido'?'badge-info':'badge-warning';
+        return `<tr>
+          <td><b>${esc(m.name)}</b><div class="small muted">${esc(m.notes)}</div></td>
+          ${showProj?`<td class="small">${p?p.icon+' '+esc(p.name):'Inventario general'}</td>`:''}
+          <td>${m.qty} ${esc(m.unit)}</td>
+          <td>${fmtMoney(m.unitPrice)}</td>
+          <td><b>${fmtMoney(m.qty * m.unitPrice)}</b></td>
+          <td><span class="badge ${stCls}">${esc(m.status)}</span></td>
+          <td class="small muted">${esc(m.supplier||'-')}</td>
+          <td><button class="btn btn-ghost btn-sm" onclick="App.openMaterialModal('${m.id}')">✏️</button><button class="btn btn-ghost btn-sm" onclick="App.deleteMaterial('${m.id}')">🗑️</button></td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="8" class="muted">Sin materiales registrados</td></tr>'}
+    </tbody></table></div>`;
+  },
+
+  renderBudgets() {
+    const projs = this.data.projects.filter(p => !p.deletedAt);
+    const totalEst = projs.reduce((a, p) => a + Number(p.budgetEstimated || 0), 0);
+    const totalSpent = this.data.expenses.reduce((a, e) => a + Number(e.amount || 0), 0);
+    return `
+      <div class="page-header">
+        <div><h1 class="page-title">Presupuestos y Finanzas</h1><p class="page-sub">Comparativa entre estimado inicial y gastos reales por proyecto</p></div>
+        <button class="btn btn-primary" onclick="App.openExpenseModal()">＋ Registrar gasto</button>
+      </div>
+      <div class="grid grid-3" style="margin-bottom:18px">
+        <div class="card"><div class="small muted">Presupuesto total asignado</div><div style="font-size:1.6rem;font-weight:700">${fmtMoney(totalEst)}</div></div>
+        <div class="card"><div class="small muted">Gasto real acumulado</div><div style="font-size:1.6rem;font-weight:700;color:var(--warning)">${fmtMoney(totalSpent)}</div></div>
+        <div class="card"><div class="small muted">Balance disponible</div><div style="font-size:1.6rem;font-weight:700;color:${totalEst-totalSpent>=0?'var(--success)':'var(--danger)'}">${fmtMoney(totalEst-totalSpent)}</div></div>
+      </div>
+      <div class="grid grid-2">
+        ${projs.map(p => {
+          const sp = this.data.expenses.filter(e=>e.projectId===p.id).reduce((a,e)=>a+Number(e.amount||0),0);
+          const pct = p.budgetEstimated ? Math.min(100, Math.round((sp/p.budgetEstimated)*100)) : 0;
+          return `<div class="card card-hover" style="cursor:pointer" onclick="App.nav('project_detail',{projectId:'${p.id}',projectTab:'presupuesto'})">
+            <div class="flex-between" style="margin-bottom:8px"><b>${p.icon} ${esc(p.name)}</b><span class="badge">${pct}% usado</span></div>
+            <div class="flex-between small muted" style="margin-bottom:6px"><span>Gastado: ${fmtMoney(sp)}</span><span>Meta: ${fmtMoney(p.budgetEstimated)}</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${sp>p.budgetEstimated?'var(--danger)':'var(--accent)'}"></div></div>
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+  },
+
+  // ==================== 7. PERSONAL LIBRARY ====================
+  renderLibrary() {
+    const items = this.data.library.filter(l => !l.deletedAt);
+    const folders = [...new Set(items.map(i => i.folder || 'General'))];
+    const filtered = items.filter(i => (this.libFilterFolder==='all' || (i.folder||'General')===this.libFilterFolder) && (!this.libSearch || (i.title+' '+i.description+' '+(i.tags||[]).join(' ')).toLowerCase().includes(this.libSearch.toLowerCase())));
+    return `
+      <div class="page-header">
+        <div><h1 class="page-title">Biblioteca Personal</h1><p class="page-sub">Documentos, imágenes, PDFs, enlaces y recursos reutilizables</p></div>
+        <button class="btn btn-primary" onclick="App.openLibraryModal()">＋ Añadir recurso</button>
+      </div>
+      <div class="flex-between" style="margin-bottom:16px;gap:12px;flex-wrap:wrap">
+        <div class="pill-filter">
+          <button class="btn btn-sm ${this.libFilterFolder==='all'?'btn-primary':'btn-secondary'}" onclick="App.libFilterFolder='all';App.render()">Todos</button>
+          ${folders.map(f => `<button class="btn btn-sm ${this.libFilterFolder===f?'btn-primary':'btn-secondary'}" onclick="App.libFilterFolder='${esc(f)}';App.render()">📁 ${esc(f)}</button>`).join('')}
+        </div>
+        <input class="input" style="width:240px" placeholder="🔍 Filtrar biblioteca..." value="${esc(this.libSearch)}" oninput="App.libSearch=this.value;App.render()">
+      </div>
+      <div class="grid grid-3">${filtered.map(i => this.renderLibraryCard(i)).join('') || '<div class="empty-state">No hay elementos en esta vista.</div>'}</div>
+    `;
+  },
+
+  renderLibraryCard(i) {
+    const icons = { image: '🖼️', pdf: '📕', document: '📄', link: '🔗', resource: '🧰' };
+    return `<div class="card">
+      ${i.type==='image' && i.dataUrl ? `<img src="${i.dataUrl}" style="width:100%;height:120px;object-fit:cover;border-radius:6px;margin-bottom:10px">` : ''}
+      <div class="flex-between" style="margin-bottom:6px">
+        <span class="badge badge-accent">${icons[i.type]||'📄'} ${esc(i.type.toUpperCase())}</span>
+        <span class="small muted">📁 ${esc(i.folder||'General')}</span>
+      </div>
+      <h4 style="margin-bottom:5px">${esc(i.title)}</h4>
+      <p class="small muted" style="margin-bottom:10px">${esc(i.description)}</p>
+      <div class="flex-gap" style="margin-bottom:10px">${(i.tags||[]).map(t=>`<span class="badge">#${esc(t)}</span>`).join('')}</div>
+      <div class="flex-between">
+        ${i.url ? `<a href="${esc(i.url)}" target="_blank" class="btn btn-secondary btn-sm">Abrir enlace ↗</a>` : i.dataUrl ? `<a href="${i.dataUrl}" download="${esc(i.fileName||i.title)}" class="btn btn-secondary btn-sm">Descargar ⬇</a>` : '<span></span>'}
+        <div class="flex-gap">
+          <button class="btn btn-ghost btn-sm" onclick="App.openLibraryModal('${i.id}')">✏️</button>
+          <button class="btn btn-ghost btn-sm" onclick="App.softDelete('library','${i.id}')">🗑️</button>
+        </div>
+      </div>
+    </div>`;
+  },
+
+  // ==================== 8. TRASH & SETTINGS ====================
+  renderTrash() {
+    const sections = [
+      { key: 'projects', label: 'Proyectos', nameField: 'name' },
+      { key: 'tasks', label: 'Tareas', nameField: 'title' },
+      { key: 'notes', label: 'Notas', nameField: 'title' },
+      { key: 'library', label: 'Biblioteca', nameField: 'title' },
+      { key: 'events', label: 'Eventos', nameField: 'title' }
+    ];
+    const items = sections.flatMap(s => this.data[s.key].filter(x => x.deletedAt).map(x => ({ key: s.key, label: s.label, id: x.id, title: x[s.nameField], deletedAt: x.deletedAt })));
+    return `
+      <div class="page-header">
+        <div><h1 class="page-title">Papelera</h1><p class="page-sub">Restaura elementos eliminados o bórrarlos definitivamente</p></div>
+        ${items.length ? `<button class="btn btn-danger" onclick="App.emptyTrash()">🔥 Vaciar papelera</button>` : ''}
+      </div>
+      <div class="card">
+        ${items.map(it => `<div class="flex-between" style="padding:10px 0;border-bottom:1px solid var(--border-subtle)">
+          <div><span class="badge">${it.label}</span> <b style="margin-left:8px">${esc(it.title)}</b> <span class="small muted">(${fmtDate(it.deletedAt)})</span></div>
+          <div class="flex-gap">
+            <button class="btn btn-secondary btn-sm" onclick="App.restoreItem('${it.key}','${it.id}')">♻️ Restaurar</button>
+            <button class="btn btn-danger btn-sm" onclick="App.permDelete('${it.key}','${it.id}')">Eliminar</button>
+          </div>
+        </div>`).join('') || '<div class="empty-state">La papelera está vacía.</div>'}
+      </div>
+    `;
+  },
+
+  renderSettings() {
+    const s = this.data.settings;
+    const accents = ['#6366f1','#3b82f6','#10b981','#f59e0b','#ef4444','#ec4899','#8b5cf6'];
+    return `
+      <div class="page-header"><div><h1 class="page-title">Configuración y Personalización</h1><p class="page-sub">Adapta PROJECT HUB a tu flujo de trabajo</p></div></div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3 style="margin-bottom:14px">🎨 Apariencia e Interfaz</h3>
+          <div class="form-group"><label class="form-label">Tu nombre (saludo del panel)</label><input class="input" value="${esc(s.userName)}" onchange="App.data.settings.userName=this.value;App.save(true)"></div>
+          <div class="form-group"><label class="form-label">Tema visual</label>
+            <select class="select" onchange="App.data.settings.theme=this.value;App.applyTheme();App.save(true)">
+              <option value="dark" ${s.theme==='dark'?'selected':''}>🌙 Modo Oscuro</option>
+              <option value="light" ${s.theme==='light'?'selected':''}>☀️ Modo Claro</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Tamaño de interfaz</label>
+            <select class="select" onchange="App.data.settings.uiSize=this.value;App.applyTheme();App.save(false)">
+              <option value="compact" ${s.uiSize==='compact'?'selected':''}>Compacto</option>
+              <option value="normal" ${s.uiSize==='normal'?'selected':''}>Normal (Recomendado)</option>
+              <option value="large" ${s.uiSize==='large'?'selected':''}>Amplio</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Color de acento</label>
+            <div class="flex-gap">${accents.map(c => `<button style="width:28px;height:28px;border-radius:50%;background:${c};border:3px solid ${s.accent===c?'#fff':'transparent'}" onclick="App.data.settings.accent='${c}';App.applyTheme();App.save(true)"></button>`).join('')}</div>
+          </div>
+          <label class="flex-gap" style="cursor:pointer;margin-top:8px"><input type="checkbox" class="check-box" ${s.notifications!==false?'checked':''} onchange="App.data.settings.notifications=this.checked;App.save(false)"> Mostrar notificaciones emergentes (Toasts)</label>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:14px">💾 Datos y Respaldo</h3>
+          <p class="small muted" style="margin-bottom:14px">Todos tus datos se guardan automáticamente en IndexedDB de tu navegador. Exporta copias de seguridad en cualquier momento.</p>
+          <div class="flex-gap" style="margin-bottom:16px">
+            <button class="btn btn-primary" onclick="App.exportBackup()">⬇️ Exportar copia JSON</button>
+            <label class="btn btn-secondary" style="cursor:pointer">⬆️ Importar JSON<input type="file" accept=".json" hidden onchange="App.importBackup(event)"></label>
+          </div>
+          <hr style="border-color:var(--border);margin:14px 0">
+          <button class="btn btn-danger" onclick="App.resetDemo()">🔄 Restablecer datos de demostración</button>
+        </div>
+      </div>
+    `;
+  },
+
+  // ==================== 9. TEMPLATES & GLOBAL SEARCH ====================
+  openTemplatesModal() {
+    this.openModal('Sistema de Plantillas de Proyectos', `
+      <div class="flex-between" style="margin-bottom:12px">
+        <p class="small muted">Inicia un proyecto estructurado en un clic o crea tus propias plantillas.</p>
+        <button class="btn btn-secondary btn-sm" onclick="App.openNewTemplateModal()">＋ Crear plantilla</button>
+      </div>
+      <div class="grid" style="gap:10px">
+        ${this.data.templates.map(t => `<div class="card" style="background:var(--bg-surface-2)">
+          <div class="flex-between" style="margin-bottom:4px">
+            <b>${t.icon} ${esc(t.name)}</b>
+            <div class="flex-gap">
+              <button class="btn btn-ghost btn-sm" title="Duplicar" onclick="App.duplicateTemplate('${t.id}')">📑</button>
+              <button class="btn btn-primary btn-sm" onclick="App.createProjectFromTemplate('${t.id}')">Usar plantilla</button>
+            </div>
+          </div>
+          <p class="small muted">${esc(t.description)}</p>
+          <div class="flex-gap small muted" style="margin-top:6px"><span>Etapas: ${(t.stages||[]).length}</span> • <span>Tareas base: ${(t.defaultTasks||[]).length}</span></div>
+        </div>`).join('')}
+      </div>
+    `, '', true);
+  },
+
+  createProjectFromTemplate(tplId) {
+    const tpl = this.data.templates.find(t => t.id === tplId); if (!tpl) return;
+    const pid = UID();
+    const stages = (tpl.stages||[]).map((name, idx) => ({ id: UID(), name, startDate: todayStr(idx*7), endDate: todayStr((idx+1)*7), color: '#6366f1' }));
+    this.data.projects.unshift({
+      id: pid, name: `${tpl.name} (Nuevo)`, description: tpl.description,
+      cover: 'linear-gradient(135deg, var(--accent), #1e293b)', icon: tpl.icon || '📁',
+      category: tpl.category, status: 'Planificación', createdAt: todayStr(),
+      startDate: todayStr(), endDate: todayStr(30), priority: 'Media', progress: 0, autoProgress: true,
+      tags: [tpl.category], objectives: [], stages, budgetEstimated: 0
+    });
+    (tpl.defaultTasks||[]).forEach((title, idx) => {
+      this.data.tasks.push({
+        id: UID(), projectId: pid, stageId: stages[idx % Math.max(1,stages.length)]?.id || null,
+        title, description: '', statusId: 'pending', priority: 'Media', dueDate: todayStr((idx+1)*4),
+        subtasks: [], dependencies: [], tags: [], createdAt: todayStr()
+      });
+    });
+    (tpl.defaultNotes||[]).forEach(nt => {
+      this.data.notes.unshift({ id: UID(), projectId: pid, folderId: null, title: nt, content: '<p>Plantilla inicial.</p>', tags: [], favorite: false, pinned: false, history: [], createdAt: todayStr(), updatedAt: todayStr() });
+    });
+    this.closeModal();
+    this.save(true, `Proyecto creado desde plantilla "${tpl.name}"`, tpl.icon);
+    this.nav('project_detail', { projectId: pid });
+  },
+
+  saveProjectAsTemplate(pid) {
+    const p = this.data.projects.find(x => x.id === pid); if (!p) return;
+    const tasks = this.data.tasks.filter(t => t.projectId === pid && !t.deletedAt).map(t => t.title);
+    this.data.templates.unshift({
+      id: UID(), name: `Plantilla: ${p.name}`, category: p.category, icon: p.icon,
+      description: p.description, stages: (p.stages||[]).map(s=>s.name), defaultTasks: tasks, defaultNotes: []
+    });
+    this.save(false, 'Plantilla guardada', '📋');
+    this.toast('Proyecto guardado como plantilla reutilizable');
+  },
+
+  duplicateTemplate(id) {
+    const t = this.data.templates.find(x => x.id === id); if (!t) return;
+    this.data.templates.unshift({ ...JSON.parse(JSON.stringify(t)), id: UID(), name: t.name + ' (Copia)' });
+    this.save(false); this.openTemplatesModal();
+  },
+
+  openNewTemplateModal() {
+    this.openModal('Crear Plantilla Personalizada', `
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Nombre</label><input id="tplName" class="input"></div>
+        <div class="form-group"><label class="form-label">Icono</label><input id="tplIcon" class="input" value="✨"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Categoría</label><input id="tplCat" class="input" value="Personalizado"></div>
+      <div class="form-group"><label class="form-label">Descripción</label><textarea id="tplDesc" class="textarea"></textarea></div>
+      <div class="form-group"><label class="form-label">Etapas (separadas por coma)</label><input id="tplStages" class="input" placeholder="Inicio, Desarrollo, Cierre"></div>
+      <div class="form-group"><label class="form-label">Tareas iniciales (separadas por coma)</label><input id="tplTasks" class="input" placeholder="Definir alcance, Primera revisión"></div>
+    `, `<button class="btn btn-primary" onclick="App.saveNewTemplate()">Guardar plantilla</button>`);
+  },
+  saveNewTemplate() {
+    const name = document.getElementById('tplName').value.trim(); if (!name) return;
+    this.data.templates.unshift({
+      id: UID(), name, icon: document.getElementById('tplIcon').value || '✨',
+      category: document.getElementById('tplCat').value || 'Personalizado',
+      description: document.getElementById('tplDesc').value,
+      stages: document.getElementById('tplStages').value.split(',').map(s=>s.trim()).filter(Boolean),
+      defaultTasks: document.getElementById('tplTasks').value.split(',').map(s=>s.trim()).filter(Boolean),
+      defaultNotes: []
+    });
+    this.save(false); this.openTemplatesModal();
+  },
+
+  openGlobalSearch() {
+    this.openModal('Búsqueda Global (Ctrl+K)', `
+      <input id="globalSearchInput" class="input" autofocus placeholder="Escribe para buscar en proyectos, tareas, notas, materiales, biblioteca, eventos o etiquetas..." oninput="App.runGlobalSearch(this.value)">
+      <div id="globalSearchResults" style="margin-top:14px;max-height:52vh;overflow-y:auto"></div>
+    `, '', true);
+    setTimeout(() => document.getElementById('globalSearchInput')?.focus(), 40);
+  },
+
+  runGlobalSearch(q) {
+    const resEl = document.getElementById('globalSearchResults');
+    const s = q.trim().toLowerCase();
+    if (!s) { resEl.innerHTML = '<div class="muted small">Escribe al menos 1 carácter...</div>'; return; }
+    const groups = [
+      { title: '📁 Proyectos', items: this.data.projects.filter(x=>!x.deletedAt && (x.name+x.description+(x.tags||[]).join(' ')).toLowerCase().includes(s)).map(x=>({ label: x.icon+' '+x.name, click: `App.closeModal();App.nav('project_detail',{projectId:'${x.id}'})` })) },
+      { title: '✅ Tareas', items: this.data.tasks.filter(x=>!x.deletedAt && (x.title+x.description+(x.tags||[]).join(' ')).toLowerCase().includes(s)).map(x=>({ label: x.title, click: `App.closeModal();App.openTaskModal('${x.id}')` })) },
+      { title: '📝 Notas', items: this.data.notes.filter(x=>!x.deletedAt && (x.title+x.content+(x.tags||[]).join(' ')).toLowerCase().includes(s)).map(x=>({ label: x.title, click: `App.closeModal();App.nav('notes',{noteId:'${x.id}'})` })) },
+      { title: '📦 Materiales', items: this.data.materials.filter(x=>(x.name+x.supplier).toLowerCase().includes(s)).map(x=>({ label: `${x.name} (${x.qty} ${x.unit})`, click: `App.closeModal();App.nav('materials')` })) },
+      { title: '📚 Biblioteca', items: this.data.library.filter(x=>!x.deletedAt && (x.title+x.description+(x.tags||[]).join(' ')).toLowerCase().includes(s)).map(x=>({ label: x.title, click: `App.closeModal();App.nav('library')` })) },
+      { title: '📅 Eventos', items: this.data.events.filter(x=>!x.deletedAt && x.title.toLowerCase().includes(s)).map(x=>({ label: `${x.title} (${fmtDate(x.date)})`, click: `App.closeModal();App.nav('calendar')` })) }
+    ].filter(g => g.items.length);
+
+    resEl.innerHTML = groups.map(g => `
+      <div style="margin-bottom:12px">
+        <div class="small muted" style="font-weight:700;margin-bottom:5px">${g.title}</div>
+        ${g.items.slice(0,5).map(i => `<button class="btn btn-secondary" style="width:100%;justify-content:flex-start;margin-bottom:4px" onclick="${i.click}">${esc(i.label)}</button>`).join('')}
+      </div>`).join('') || '<div class="muted">Sin coincidencias para "' + esc(q) + '".</div>';
+  },
+
+  // ==================== 10. MODALS & CRUD ACTIONS ====================
+  openModal(title, bodyHtml, footHtml = '', large = false) {
+    const box = document.getElementById('modalBox');
+    box.className = large ? 'modal modal-lg' : 'modal';
+    box.innerHTML = `
+      <div class="modal-head"><span>${title}</span><button class="icon-btn" onclick="App.closeModal()">✕</button></div>
+      <div class="modal-body">${bodyHtml}</div>
+      ${footHtml ? `<div class="modal-foot">${footHtml}</div>` : ''}
+    `;
+    document.getElementById('modalBackdrop').classList.add('open');
+  },
+  closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); },
+
+  openQuickCreate() {
+    this.openModal('Crear Nuevo Contenido', `
+      <div class="grid grid-2">
+        <button class="card card-hover" style="text-align:left" onclick="App.closeModal();App.openProjectModal()"><b>📁 Nuevo Proyecto</b><div class="small muted">Espacio completo de trabajo</div></button>
+        <button class="card card-hover" style="text-align:left" onclick="App.closeModal();App.openTemplatesModal()"><b>📋 Desde Plantilla</b><div class="small muted">7 estructuras listas para usar</div></button>
+        <button class="card card-hover" style="text-align:left" onclick="App.closeModal();App.openTaskModal()"><b>✅ Nueva Tarea</b><div class="small muted">Con subtareas y prioridad</div></button>
+        <button class="card card-hover" style="text-align:left" onclick="App.closeModal();App.createNote()"><b>📝 Nueva Nota</b><div class="small muted">Editor enriquecido</div></button>
+        <button class="card card-hover" style="text-align:left" onclick="App.closeModal();App.openEventModal()"><b>📅 Nuevo Evento</b><div class="small muted">Agendar en calendario</div></button>
+        <button class="card card-hover" style="text-align:left" onclick="App.closeModal();App.openLibraryModal()"><b>📚 Subir Recurso</b><div class="small muted">Imagen, PDF o enlace</div></button>
+      </div>
+    `);
+  },
+
+  openProjectModal(id = null) {
+    const p = id ? this.data.projects.find(x => x.id === id) : {};
+    const cats = ['Construcción y fabricación','Desarrollo de videojuegos','Programación y software','Investigación y aprendizaje','Diseño y creatividad','Organización personal','Emprendimientos','Planificación de eventos','Proyectos escolares','Personalizado'];
+    this.openModal(id ? 'Editar Proyecto' : 'Nuevo Proyecto', `
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Nombre</label><input id="pName" class="input" value="${esc(p.name||'')}"></div>
+        <div class="form-group"><label class="form-label">Icono (Emoji)</label><input id="pIcon" class="input" value="${esc(p.icon||'🚀')}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Descripción</label><textarea id="pDesc" class="textarea">${esc(p.description||'')}</textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Categoría</label><select id="pCat" class="select">${cats.map(c=>`<option ${p.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
+        <div class="form-group"><label class="form-label">Estado</label><select id="pStatus" class="select">${['Planificación','En progreso','En pausa','Completado'].map(s=>`<option ${p.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Inicio</label><input id="pStart" type="date" class="input" value="${p.startDate||todayStr()}"></div>
+        <div class="form-group"><label class="form-label">Fin estimado</label><input id="pEnd" type="date" class="input" value="${p.endDate||todayStr(30)}"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Prioridad</label><select id="pPrio" class="select">${['Alta','Media','Baja'].map(x=>`<option ${p.priority===x?'selected':''}>${x}</option>`).join('')}</select></div>
+        <div class="form-group"><label class="form-label">Presupuesto estimado ($)</label><input id="pBudget" type="number" class="input" value="${p.budgetEstimated||0}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Etiquetas (separadas por coma)</label><input id="pTags" class="input" value="${esc((p.tags||[]).join(', '))}"></div>
+      <div class="form-group"><label class="form-label">Portada (URL de imagen o gradiente CSS)</label><input id="pCover" class="input" value="${esc(p.cover||'linear-gradient(135deg, #4f46e5, #0f172a)')}"></div>
+    `, `<button class="btn btn-primary" onclick="App.saveProject('${id||''}')">Guardar proyecto</button>`);
+  },
+
+  saveProject(id) {
+    const name = document.getElementById('pName').value.trim(); if (!name) return this.toast('El nombre es obligatorio');
+    const obj = {
+      name, icon: document.getElementById('pIcon').value || '📁',
+      description: document.getElementById('pDesc').value,
+      category: document.getElementById('pCat').value,
+      status: document.getElementById('pStatus').value,
+      startDate: document.getElementById('pStart').value,
+      endDate: document.getElementById('pEnd').value,
+      priority: document.getElementById('pPrio').value,
+      budgetEstimated: Number(document.getElementById('pBudget').value || 0),
+      tags: document.getElementById('pTags').value.split(',').map(s=>s.trim()).filter(Boolean),
+      cover: document.getElementById('pCover').value
+    };
+    if (id) {
+      Object.assign(this.data.projects.find(x => x.id === id), obj);
+    } else {
+      const nid = UID();
+      this.data.projects.unshift({ id: nid, ...obj, createdAt: todayStr(), progress: 0, autoProgress: true, objectives: [], stages: [{ id: UID(), name: 'Etapa 1', startDate: obj.startDate, endDate: obj.endDate, color: '#6366f1' }] });
+      this.selectedProjectId = nid;
+      this.route = 'project_detail';
+    }
+    this.closeModal();
+    this.save(true, `${id?'Actualizaste':'Creaste'} proyecto "${name}"`, obj.icon);
+  },
+
+  addObjective(pid) {
+    const text = prompt('Nuevo objetivo del proyecto:');
+    if (!text) return;
+    const p = this.data.projects.find(x => x.id === pid);
+    if (p) { p.objectives = p.objectives || []; p.objectives.push({ id: UID(), text, done: false }); this.save(true); }
+  },
+  toggleObjective(pid, oid) {
+    const p = this.data.projects.find(x => x.id === pid);
+    const o = p?.objectives?.find(x => x.id === oid);
+    if (o) { o.done = !o.done; this.save(true); }
+  },
+
+  openTaskModal(id = null, forceProjId = null) {
+    const t = id ? this.data.tasks.find(x => x.id === id) : { projectId: forceProjId || '', statusId: 'pending', priority: 'Media', dueDate: todayStr(3), subtasks: [], dependencies: [], tags: [] };
+    const projs = this.data.projects.filter(p => !p.deletedAt);
+    const otherTasks = this.data.tasks.filter(x => !x.deletedAt && x.id !== id);
+    this.openModal(id ? 'Editar Tarea' : 'Nueva Tarea', `
+      <div class="form-group"><label class="form-label">Título</label><input id="tTitle" class="input" value="${esc(t.title||'')}"></div>
+      <div class="form-group"><label class="form-label">Descripción</label><textarea id="tDesc" class="textarea">${esc(t.description||'')}</textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Proyecto</label><select id="tProj" class="select"><option value="">Personal</option>${projs.map(p=>`<option value="${p.id}" ${t.projectId===p.id?'selected':''}>${p.icon} ${esc(p.name)}</option>`).join('')}</select></div>
+        <div class="form-group"><label class="form-label">Estado</label><select id="tStatus" class="select">${this.data.taskStatuses.map(s=>`<option value="${s.id}" ${t.statusId===s.id?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Prioridad</label><select id="tPrio" class="select">${['Alta','Media','Baja'].map(x=>`<option ${t.priority===x?'selected':''}>${x}</option>`).join('')}</select></div>
+        <div class="form-group"><label class="form-label">Fecha límite</label><input id="tDue" type="date" class="input" value="${t.dueDate||''}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Subtareas (una por línea)</label><textarea id="tSubs" class="textarea" placeholder="Subtarea 1&#10;Subtarea 2">${(t.subtasks||[]).map(s=>s.title).join('\n')}</textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Depende de (tarea previa)</label><select id="tDep" class="select"><option value="">Ninguna</option>${otherTasks.map(o=>`<option value="${o.id}" ${(t.dependencies||[]).includes(o.id)?'selected':''}>${esc(o.title)}</option>`).join('')}</select></div>
+        <div class="form-group"><label class="form-label">Etiquetas (coma)</label><input id="tTags" class="input" value="${esc((t.tags||[]).join(', '))}"></div>
+      </div>
+    `, `<button class="btn btn-primary" onclick="App.saveTask('${id||''}')">Guardar tarea</button>`);
+  },
+
+  saveTask(id) {
+    const title = document.getElementById('tTitle').value.trim(); if (!title) return this.toast('Título requerido');
+    const subs = document.getElementById('tSubs').value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>({ id: UID(), title: s, done: false }));
+    const dep = document.getElementById('tDep').value;
+    const obj = {
+      title, description: document.getElementById('tDesc').value,
+      projectId: document.getElementById('tProj').value || null,
+      statusId: document.getElementById('tStatus').value,
+      priority: document.getElementById('tPrio').value,
+      dueDate: document.getElementById('tDue').value,
+      subtasks: subs,
+      dependencies: dep ? [dep] : [],
+      tags: document.getElementById('tTags').value.split(',').map(s=>s.trim()).filter(Boolean)
+    };
+    if (id) Object.assign(this.data.tasks.find(x => x.id === id), obj);
+    else this.data.tasks.unshift({ id: UID(), ...obj, startDate: todayStr(), attachments: [], createdAt: todayStr() });
+    this.closeModal();
+    this.save(true, `${id?'Actualizaste':'Creaste'} tarea "${title}"`, '✅');
+  },
+
+  openMaterialModal(id = null, forceProjId = null) {
+    const m = id ? this.data.materials.find(x => x.id === id) : { projectId: forceProjId || '', qty: 1, unit: 'pza', unitPrice: 0, status: 'Pendiente' };
+    this.openModal(id ? 'Editar Material' : 'Nuevo Material', `
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Nombre</label><input id="mName" class="input" value="${esc(m.name||'')}"></div>
+        <div class="form-group"><label class="form-label">Proyecto</label><select id="mProj" class="select"><option value="">Inventario general</option>${this.data.projects.filter(p=>!p.deletedAt).map(p=>`<option value="${p.id}" ${m.projectId===p.id?'selected':''}>${p.icon} ${esc(p.name)}</option>`).join('')}</select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Cantidad</label><input id="mQty" type="number" step="0.1" class="input" value="${m.qty||1}"></div>
+        <div class="form-group"><label class="form-label">Unidad</label><input id="mUnit" class="input" value="${esc(m.unit||'pza')}"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Precio unitario ($)</label><input id="mPrice" type="number" step="0.01" class="input" value="${m.unitPrice||0}"></div>
+        <div class="form-group"><label class="form-label">Estado</label><select id="mStatus" class="select">${['Pendiente','Pedido','Comprado','En inventario'].map(s=>`<option ${m.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Proveedor</label><input id="mSup" class="input" value="${esc(m.supplier||'')}"></div>
+      <div class="form-group"><label class="form-label">Observaciones</label><input id="mNotes" class="input" value="${esc(m.notes||'')}"></div>
+    `, `<button class="btn btn-primary" onclick="App.saveMaterial('${id||''}')">Guardar</button>`);
+  },
+  saveMaterial(id) {
+    const name = document.getElementById('mName').value.trim(); if (!name) return;
+    const obj = {
+      name, projectId: document.getElementById('mProj').value || null,
+      qty: Number(document.getElementById('mQty').value || 1),
+      unit: document.getElementById('mUnit').value || 'pza',
+      unitPrice: Number(document.getElementById('mPrice').value || 0),
+      status: document.getElementById('mStatus').value,
+      supplier: document.getElementById('mSup').value,
+      notes: document.getElementById('mNotes').value
+    };
+    if (id) Object.assign(this.data.materials.find(x=>x.id===id), obj);
+    else this.data.materials.unshift({ id: UID(), ...obj, createdAt: todayStr() });
+    this.closeModal(); this.save(true, `Material "${name}" guardado`, '📦');
+  },
+  deleteMaterial(id) { this.data.materials = this.data.materials.filter(m => m.id !== id); this.save(true); },
+
+  openExpenseModal(forceProjId = null) {
+    this.openModal('Registrar Gasto', `
+      <div class="form-group"><label class="form-label">Proyecto</label><select id="eProj" class="select">${this.data.projects.filter(p=>!p.deletedAt).map(p=>`<option value="${p.id}" ${forceProjId===p.id?'selected':''}>${p.icon} ${esc(p.name)}</option>`).join('')}</select></div>
+      <div class="form-group"><label class="form-label">Concepto</label><input id="eTitle" class="input"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Categoría</label><input id="eCat" class="input" value="Materiales"></div>
+        <div class="form-group"><label class="form-label">Monto ($)</label><input id="eAmt" type="number" step="0.01" class="input"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Fecha</label><input id="eDate" type="date" class="input" value="${todayStr()}"></div>
+        <div class="form-group"><label class="form-label">Notas</label><input id="eNotes" class="input"></div>
+      </div>
+    `, `<button class="btn btn-primary" onclick="App.saveExpense()">Guardar gasto</button>`);
+  },
+  saveExpense() {
+    const title = document.getElementById('eTitle').value.trim(); if (!title) return;
+    this.data.expenses.unshift({
+      id: UID(), projectId: document.getElementById('eProj').value,
+      title, category: document.getElementById('eCat').value || 'Otros',
+      amount: Number(document.getElementById('eAmt').value || 0),
+      date: document.getElementById('eDate').value, notes: document.getElementById('eNotes').value
+    });
+    this.closeModal(); this.save(true, `Gasto registrado: ${title}`, '💰');
+  },
+  deleteExpense(id) { this.data.expenses = this.data.expenses.filter(e => e.id !== id); this.save(true); },
+
+  openStageModal(pid) {
+    this.openModal('Nueva Etapa del Cronograma', `
+      <div class="form-group"><label class="form-label">Nombre de etapa</label><input id="stName" class="input"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Inicio</label><input id="stStart" type="date" class="input" value="${todayStr()}"></div>
+        <div class="form-group"><label class="form-label">Fin</label><input id="stEnd" type="date" class="input" value="${todayStr(7)}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Color</label><input id="stCol" type="color" class="input" value="#6366f1" style="height:40px"></div>
+    `, `<button class="btn btn-primary" onclick="App.saveStage('${pid}')">Añadir etapa</button>`);
+  },
+  saveStage(pid) {
+    const p = this.data.projects.find(x => x.id === pid);
+    const name = document.getElementById('stName').value.trim(); if (!p || !name) return;
+    p.stages = p.stages || [];
+    p.stages.push({ id: UID(), name, startDate: document.getElementById('stStart').value, endDate: document.getElementById('stEnd').value, color: document.getElementById('stCol').value });
+    this.closeModal(); this.save(true);
+  },
+
+  openJournalModal(pid) {
+    this.openModal('Registrar Avance en Diario', `
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Título del avance</label><input id="jTitle" class="input"></div>
+        <div class="form-group"><label class="form-label">Fecha</label><input id="jDate" type="date" class="input" value="${todayStr()}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Observaciones</label><textarea id="jContent" class="textarea"></textarea></div>
+      <div class="form-group"><label class="form-label">Fotografías (opcional)</label><input id="jPhotos" type="file" accept="image/*" multiple class="input"></div>
+    `, `<button class="btn btn-primary" onclick="App.saveJournal('${pid}')">Guardar entrada</button>`);
+  },
+  async saveJournal(pid) {
+    const title = document.getElementById('jTitle').value.trim(); if (!title) return;
+    const files = [...(document.getElementById('jPhotos').files || [])];
+    const photos = await Promise.all(files.map(f => new Promise(res => { const r = new FileReader(); r.onload = () => res({ name: f.name, dataUrl: r.result }); r.readAsDataURL(f); })));
+    this.data.journal.unshift({ id: UID(), projectId: pid, date: document.getElementById('jDate').value, title, content: document.getElementById('jContent').value, photos, createdAt: todayStr() });
+    this.closeModal(); this.save(true, `Avance registrado: ${title}`, '📓');
+  },
+
+  openLibraryModal(id = null, forceProjId = null) {
+    const l = id ? this.data.library.find(x => x.id === id) : { folder: 'General', type: 'image', projectIds: forceProjId ? [forceProjId] : [], tags: [] };
+    this.openModal(id ? 'Editar Recurso' : 'Añadir a Biblioteca', `
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Título</label><input id="lTitle" class="input" value="${esc(l.title||'')}"></div>
+        <div class="form-group"><label class="form-label">Tipo</label><select id="lType" class="select">${['image','pdf','document','link','resource'].map(t=>`<option value="${t}" ${l.type===t?'selected':''}>${t.toUpperCase()}</option>`).join('')}</select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Carpeta</label><input id="lFolder" class="input" value="${esc(l.folder||'General')}"></div>
+        <div class="form-group"><label class="form-label">Enlace externo (URL)</label><input id="lUrl" class="input" value="${esc(l.url||'')}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Archivo local (Imagen, PDF o Documento)</label><input id="lFile" type="file" class="input"></div>
+      <div class="form-group"><label class="form-label">Descripción</label><textarea id="lDesc" class="textarea">${esc(l.description||'')}</textarea></div>
+      <div class="form-group"><label class="form-label">Vincular a proyectos</label>
+        <div class="flex-gap">${this.data.projects.filter(p=>!p.deletedAt).map(p=>`<label class="badge" style="cursor:pointer"><input type="checkbox" class="lProjChk" value="${p.id}" ${(l.projectIds||[]).includes(p.id)?'checked':''}> ${p.icon} ${esc(p.name)}</label>`).join('')}</div>
+      </div>
+      <div class="form-group"><label class="form-label">Etiquetas (coma)</label><input id="lTags" class="input" value="${esc((l.tags||[]).join(', '))}"></div>
+    `, `<button class="btn btn-primary" onclick="App.saveLibraryItem('${id||''}')">Guardar recurso</button>`);
+  },
+  async saveLibraryItem(id) {
+    const title = document.getElementById('lTitle').value.trim(); if (!title) return;
+    const file = document.getElementById('lFile').files[0];
+    let dataUrl = id ? this.data.library.find(x=>x.id===id)?.dataUrl || '' : '';
+    let fileName = id ? this.data.library.find(x=>x.id===id)?.fileName || '' : '';
+    if (file) {
+      fileName = file.name;
+      dataUrl = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); });
+    }
+    const projectIds = [...document.querySelectorAll('.lProjChk:checked')].map(c => c.value);
+    const obj = {
+      title, type: document.getElementById('lType').value, folder: document.getElementById('lFolder').value || 'General',
+      url: document.getElementById('lUrl').value, dataUrl, fileName,
+      description: document.getElementById('lDesc').value, projectIds,
+      tags: document.getElementById('lTags').value.split(',').map(s=>s.trim()).filter(Boolean)
+    };
+    if (id) Object.assign(this.data.library.find(x=>x.id===id), obj);
+    else this.data.library.unshift({ id: UID(), ...obj, createdAt: todayStr() });
+    this.closeModal(); this.save(true, `Recurso "${title}" añadido a biblioteca`, '📚');
+  },
+
+  openEventModal(id = null) {
+    const e = id ? this.data.events.find(x => x.id === id) : { date: todayStr(), startTime: '09:00', endTime: '10:00', type: 'Evento' };
+    this.openModal(id ? 'Editar Evento' : 'Nuevo Evento', `
+      <div class="form-group"><label class="form-label">Título</label><input id="evTitle" class="input" value="${esc(e.title||'')}"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Fecha</label><input id="evDate" type="date" class="input" value="${e.date||todayStr()}"></div>
+        <div class="form-group"><label class="form-label">Proyecto vinculado</label><select id="evProj" class="select"><option value="">Personal</option>${this.data.projects.filter(p=>!p.deletedAt).map(p=>`<option value="${p.id}" ${e.projectId===p.id?'selected':''}>${p.icon} ${esc(p.name)}</option>`).join('')}</select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Hora inicio</label><input id="evStart" type="time" class="input" value="${e.startTime||'09:00'}"></div>
+        <div class="form-group"><label class="form-label">Hora fin</label><input id="evEnd" type="time" class="input" value="${e.endTime||'10:00'}"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Descripción</label><textarea id="evDesc" class="textarea">${esc(e.description||'')}</textarea></div>
+    `, `${id?`<button class="btn btn-danger" onclick="App.softDelete('events','${id}');App.closeModal()">Eliminar</button>`:''}<button class="btn btn-primary" onclick="App.saveEvent('${id||''}')">Guardar</button>`);
+  },
+  saveEvent(id) {
+    const title = document.getElementById('evTitle').value.trim(); if (!title) return;
+    const obj = { title, date: document.getElementById('evDate').value, projectId: document.getElementById('evProj').value || null, startTime: document.getElementById('evStart').value, endTime: document.getElementById('evEnd').value, description: document.getElementById('evDesc').value, type: 'Evento' };
+    if (id) Object.assign(this.data.events.find(x=>x.id===id), obj);
+    else this.data.events.unshift({ id: UID(), ...obj });
+    this.closeModal(); this.save(true, `Evento "${title}" agendado`, '📅');
+  },
+
+  // TRASH & BACKUP
+  softDelete(col, id, redirect = null) {
+    const item = this.data[col].find(x => x.id === id);
+    if (item) { item.deletedAt = todayStr(); if (col==='notes'&&this.selectedNoteId===id) this.selectedNoteId=null; if (redirect) this.route = redirect; this.save(true); this.toast('Movido a la papelera'); }
+  },
+  restoreItem(col, id) {
+    const item = this.data[col].find(x => x.id === id);
+    if (item) { delete item.deletedAt; this.save(true); this.toast('Elemento restaurado'); }
+  },
+  permDelete(col, id) {
+    this.data[col] = this.data[col].filter(x => x.id !== id);
+    this.save(true);
+  },
+  emptyTrash() {
+    if (!confirm('¿Vaciar la papelera definitivamente?')) return;
+    ['projects','tasks','notes','library','events'].forEach(k => { this.data[k] = this.data[k].filter(x => !x.deletedAt); });
+    this.save(true);
+  },
+  exportBackup() {
+    const blob = new Blob([JSON.stringify(this.data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `project-hub-backup-${todayStr()}.json`;
+    a.click();
+  },
+  importBackup(ev) {
+    const f = ev.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const parsed = JSON.parse(r.result);
+        if (!parsed.projects || !parsed.settings) throw new Error();
+        this.data = parsed;
+        this.applyTheme();
+        this.save(true);
+        this.toast('Respaldo importado con éxito');
+      } catch { alert('Archivo JSON inválido.'); }
+    };
+    r.readAsText(f);
+  },
+  resetDemo() {
+    if (!confirm('Esto reemplazará los datos actuales por los proyectos de ejemplo iniciales. ¿Continuar?')) return;
+    this.data = createDefaultData();
+    this.applyTheme();
+    this.save(true);
+    this.toast('Datos de demostración restaurados');
+  }
+};
+
+window.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+</body>
+</html>
